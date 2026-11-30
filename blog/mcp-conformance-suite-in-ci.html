@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Run the official MCP conformance suite against your server, in CI — WOLFE ∞ JAMES</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <meta name="description" content="Wire the MCP project&#x27;s own conformance suite into CI: pin it, baseline only what the server doesn&#x27;t ship, let a stale baseline fail the run, and check what the baseline hides. Real runs from mcp-better.">
+    <meta name="author" content="James | wolfejam">
+    <link rel="canonical" href="https://wolfejam.dev/blog/mcp-conformance-suite-in-ci">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://wolfejam.dev/blog/mcp-conformance-suite-in-ci">
+    <meta property="og:title" content="Run the official MCP conformance suite against your server, in CI — WOLFE ∞ JAMES">
+    <meta property="og:description" content="Wire the MCP project&#x27;s own conformance suite into CI: pin it, baseline only what the server doesn&#x27;t ship, let a stale baseline fail the run, and check what the baseline hides. Real runs from mcp-better.">
+    <meta property="og:image" content="https://wolfejam.dev/blog/og-mcp-conformance-suite-in-ci.png">
+    <meta name="twitter:image" content="https://wolfejam.dev/blog/og-mcp-conformance-suite-in-ci.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+        // Same theme key as the home page, set before paint.
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --bg-primary: #fefcf8;
+            --bg-secondary: #f9f6f1;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #7a7a7a;
+            --accent: #E74C3C;
+            --accent-hover: #C0392B;
+            --faf: #FF6B35;
+            --faf-hover: #e55a2b;
+            --service: #E74C3C;
+            --service-hover: #C0392B;
+            --border: #e5e5e5;
+            --code-bg: #f5f5f5;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --accent: #E74C3C;
+            --accent-hover: #ff7b6e;
+            --faf: #FF6B35;
+            --faf-hover: #ff8a5c;
+            --service: #E74C3C;
+            --service-hover: #ff7b6e;
+            --border: #333333;
+            --code-bg: #262626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+        header { padding: 24px 0; border-bottom: 1px solid var(--border); background: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        header .container { max-width: 1200px; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo, .logo:hover { font-size: 24px; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo .car { font-size: 34px; line-height: 1; vertical-align: -0.12em; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-sep { color: var(--text-muted); font-size: 15px; }
+        .nav-link { color: var(--text-primary); font-weight: 600; font-size: 15px; text-decoration: none; }
+        .nav-link:hover, .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
+        .nav-link.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+        .nav-worth-it { font-size: 26px; line-height: 1; text-decoration: none; }
+        a.faf { color: var(--faf); }
+        a.faf:hover { color: var(--faf-hover); }
+        main { padding: 48px 0 64px; }
+        h1 { font-size: 2rem; letter-spacing: 0.02em; }
+        .intro { color: var(--text-secondary); margin-top: 8px; }
+
+        .week { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .week h2 { font-size: 1.35rem; }
+        .week h2 a { color: inherit; text-decoration: none; }
+        .week .range { color: var(--text-muted); font-size: 0.95rem; }
+        .week h3 { font-size: 1rem; margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        .week ul { list-style: none; }
+        .week li { padding: 10px 0 10px 16px; border-left: 3px solid var(--accent); margin-bottom: 10px; background: var(--bg-secondary); border-radius: 0 6px 6px 0; padding-right: 12px; }
+        .week li strong { color: var(--text-primary); }
+        .week li .sub { display: block; color: var(--text-secondary); font-size: 0.95rem; margin-top: 2px; }
+
+        a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+        a:hover { color: var(--text-secondary); }
+        a.service { color: var(--service); font-weight: 600; }
+        a.service:hover { color: var(--service-hover); }
+        code { background: var(--code-bg); color: var(--text-primary); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+
+        .door { margin-top: 56px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+        .door p { color: var(--text-secondary); }
+        .more { margin-top: 48px; color: var(--text-secondary); }
+        .share { margin-top: 32px; color: var(--text-secondary); font-size: 0.95rem; }
+        .share a, .share button { color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+        .share a:hover, .share button:hover { color: var(--accent-hover); text-decoration: underline; }
+        .share .sep { color: var(--text-muted); margin: 0 6px; }
+        .share .native { display: none; }
+        .credit { margin-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
+    
+        .post-list { list-style: none; margin-top: 32px; }
+        .post-list li { padding: 20px 0; border-top: 1px solid var(--border); }
+        .post-list a.title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .post-list a.title:hover { color: var(--accent); }
+        .post-list .meta, .byline { color: var(--text-muted); font-size: 0.9rem; }
+        .post-list .summary { color: var(--text-secondary); margin-top: 4px; }
+
+        article h1 { font-size: 2.1rem; line-height: 1.2; }
+        article .subtitle { color: var(--text-secondary); font-size: 1.15rem; margin-top: 8px; }
+        article .byline { margin-top: 12px; }
+        article h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+        article p { margin: 0 0 16px; color: var(--text-primary); }
+        article ul { margin: 0 0 16px 22px; }
+        article li { margin-bottom: 8px; }
+        article blockquote { margin: 16px 0; padding: 12px 18px; border-left: 3px solid var(--accent); background: var(--bg-secondary); border-radius: 0 6px 6px 0; color: var(--text-secondary); font-style: italic; }
+        article .closer { font-size: 1.15rem; font-weight: 700; margin-top: 8px; }
+        main.post { padding-top: 80px; }
+        article h3 { font-size: 1rem; margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        article .checked { color: var(--text-muted); font-size: 0.9rem; margin-top: 32px; }
+
+        /* WolfejamGizmo - Signature half-moon theme toggle */
+        .wolfejam-gizmo {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            outline: none;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .wolfejam-gizmo__gradient {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFF 50%, #121212 50%);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .wolfejam-gizmo__gradient--dark {
+            transform: rotate(180deg);
+        }
+
+        .wolfejam-gizmo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 255, 255, 0.3);
+        }
+
+        .wolfejam-gizmo:active {
+            transform: scale(0.95);
+        }
+
+        .wolfejam-gizmo:focus {
+            outline: 2px solid #00FFFF;
+            outline-offset: 2px;
+        }
+
+        .wolfejam-gizmo:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .wolfejam-gizmo__tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            background: #fffccc;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .wolfejam-gizmo:hover .wolfejam-gizmo__tooltip {
+            opacity: 1;
+        }
+
+        .wolfejam-gizmo__tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid #fffccc;
+        }
+        @media (max-width: 520px) {
+            header { padding: 16px 0; }
+            .logo { font-size: 17px; white-space: nowrap; }
+            .logo .car { font-size: 24px; }
+            .nav-right { gap: 9px; }
+            .nav-link, .nav-shipped { font-size: 14px; }
+            .nav-sep { display: none; }
+            .nav-worth-it { font-size: 22px; }
+        }
+        .cm { margin: 20px 0; padding: 10px 16px; border-left: 2px solid var(--border); font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary); }
+        .cm .ln { display: block; position: relative; padding-left: 3.2ch; }
+        .cm .ln::before { content: "//"; position: absolute; left: 0; }
+        .cm .ln.cont { padding-left: calc(3.2ch + var(--lab, 0ch)); }
+        .cm b { color: var(--text-primary); font-weight: 700; }
+        .cm.gotcha { border-left-color: var(--faf); }
+        .cm.gotcha b { color: var(--faf); }
+        .cm.tried { border-left-style: dashed; }
+        pre.code { margin: 16px 0; padding: 16px 18px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; }
+        pre.code .c { color: var(--text-muted); }
+        pre.code .hl { background: rgba(255, 107, 53, 0.18); border-radius: 3px; padding: 1px 2px; }
+        .file { font-family: "SF Mono", Menlo, monospace; font-size: 0.78rem; color: var(--text-muted); margin: 20px 0 -10px; }
+        @media (max-width: 480px) { pre.code, .cm { font-size: 0.8rem; } }
+        figure.dia { margin: 24px 0; }
+        figure.dia svg { width: 100%; height: auto; display: block; }
+        figure.dia figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+        .dia .box { fill: var(--bg-secondary); stroke: var(--border); }
+        .dia .ink { fill: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mut { fill: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mono { font-family: "SF Mono", Menlo, monospace; }
+        .dia .line { stroke: var(--text-secondary); fill: none; }
+        .dia .red { fill: var(--accent); }
+        .dia .redline { stroke: var(--accent); fill: none; }
+        .dia .ok { fill: #2e9d5b; }
+        .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .vs > div { min-width: 0; }
+        .vs .k { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: -8px; }
+        @media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+        .vs.stack { grid-template-columns: 1fr; }
+        table.t { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92rem; }
+        table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+        table.t th { color: var(--text-secondary); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <!-- WolfejamGizmo - Signature theme toggle (same as the home page) -->
+    <button class="wolfejam-gizmo" id="themeToggle" aria-label="Toggle theme">
+        <div class="wolfejam-gizmo__gradient" id="themeGradient"></div>
+        <div class="wolfejam-gizmo__tooltip" id="themeTooltip">WolfeJam's Gizmo</div>
+    </button>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo"><span class="car">🏎️</span>✨ wolfejam.dev</a>
+            <div class="nav-right">
+                <a href="/blog" class="nav-link active" aria-current="page">Blog</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/info" class="nav-link">Info</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/#worth-it" class="nav-worth-it" aria-label="Worth-It Service">🧰</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container post">
+        <article>
+            <h1>Run the official MCP conformance suite against your server, in CI</h1>
+            <p class="subtitle">Pin the suite, baseline what you don&#x27;t ship, and make the baseline fail when it goes stale</p>
+            <p class="byline">Guide · Nov 30, 2026 · <a href="/blog">Blog</a></p>
+
+            <p>A server can say "MCP 2026-07-28" in its README, pass every one of its own tests, and still get the protocol wrong. Its own tests check what its author thought the spec said.</p>
+            <p>The MCP project publishes a test suite for exactly this: <a href="https://github.com/modelcontextprotocol/conformance"><code>@modelcontextprotocol/conformance</code></a>. It connects to a running server, runs scenarios written against the spec, and reports each check as passed, failed or warned. This tutorial wires it into CI for a real server, <a href="https://github.com/Wolfe-Jam/mcp-better">mcp-better</a> (Rust, <code>rmcp</code> 3.10), so that every pull request runs it.</p>
+            <p>Everything below is in that repo: <code>scripts/conformance.sh</code>, <code>conformance-baseline.yml</code>, the <code>conformance/</code> folder and <code>.github/workflows/ci.yml</code>.</p>
+            <h2>What the suite runs</h2>
+<pre class="code">npx --yes @modelcontextprotocol/conformance@0.2.0-alpha.12 \
+  server --url http://127.0.0.1:8799/mcp --requirements 2026-07-28</pre>
+            <ul>
+                <li><code>--requirements 2026-07-28</code> runs <strong>50 scenarios</strong>. The suite <strong>scores 37</strong> of them; the other 13 (the Tasks extension and three pending scenarios) run but don't count toward its exit code.</li>
+                <li>Extensions outside that set run by name, for example the Skills extension (SEP-2640): <code>--scenario sep-2640-skills-enumeration</code> and <code>--scenario sep-2640-skills-manifest</code>.</li>
+                <li>It talks to the server over <strong>Streamable HTTP</strong>, so a stdio-first server needs an HTTP mode for the run.</li>
+            </ul>
+            <h2>Step 1: Pin the suite and start the server</h2>
+            <p>Pin an exact version. The suite is in alpha and its checks change between releases; an unpinned run can go red on a day nothing in your server changed.</p>
+<pre class="code">SUITE="@modelcontextprotocol/conformance@0.2.0-alpha.12"
+PORT=8799
+MCP_BETTER_HTTP_ADDR="127.0.0.1:$PORT" target/debug/mcp-better --http &amp;</pre>
+            <p><code>scripts/conformance.sh</code> also refuses to start when something already listens on the port. Without that check, a server left over from an earlier run gets tested instead of the one just built.</p>
+            <h2>Step 2: The first run, and why most of it fails</h2>
+            <p>The first run against a real server is mostly red:</p>
+<pre class="code">✗ tools-call-simple-text: 1 passed, 1 failed
+✗ tools-call-image: 1 passed, 1 failed
+✗ prompts-get-simple: 1 passed, 1 failed
+✗ resources-read-text: 1 passed, 1 failed
+✓ tools-list: 4 passed, 0 failed
+✓ sep-2164-resource-not-found: 4 passed, 0 failed
+✗ caching: 7 passed, 1 failed</pre>
+            <p>That run exits 1: 102 checks pass and 67 fail, 31 of them in scored scenarios.</p>
+            <p>Most of those failures don't mean the server is wrong. Many checks call <strong>fixtures</strong>: tools, prompts and resources that exist only in the suite's reference server (<code>test_simple_text</code>, <code>test://…</code>). A server that doesn't ship <code>test_image_content</code> can't pass a check that calls it.</p>
+            <p>So the result needs sorting into three groups: checks the server passes, checks that need a fixture, and real failures.</p>
+            <h2>Step 3: A baseline file with two kinds of entry</h2>
+            <p>The suite takes a list of expected failures with <code>--expected-failures</code>. mcp-better's is <code>conformance-baseline.yml</code>, one line per check:</p>
+<pre class="code">server:
+  - tools-call-simple-text:tools-call-simple-text # fixture
+  - resources-read-text:resources-read-text # fixture
+  - server-stateless:sep-2575-server-rejects-undeclared-capability # fixture
+  - prompts-list:prompts-list # not declared
+  - caching:sep-2549-prompts-list-caching-hints # not declared</pre>
+            <p>Every entry is one of two kinds, and the file's header says so:</p>
+            <ul>
+                <li><strong>fixture:</strong> the check calls something from the suite's reference server.</li>
+                <li><strong>not declared:</strong> the server doesn't declare that capability. mcp-better doesn't declare prompts or completions, so <code>prompts/list</code> and <code>completion/complete</code> answer method-not-found, and the checks that assume both are served fail.</li>
+            </ul>
+            <p>Anything else is a real failure, and it stays red.</p>
+            <p>The suite enforces the file in both directions. In <code>0.2.0-alpha.12</code>, the run's exit code is 1 when a check fails that isn't listed, <strong>and</strong> when a listed check starts passing:</p>
+<pre class="code">Stale baseline entries (now passing - remove from baseline):</pre>
+            <p>So the file can't silently grow, and it can't keep an entry the server has outgrown. mcp-better's textbook binary runs with <strong>33 entries</strong>: 74 scored checks pass, and the 33 listed ones fail or warn by design (31 fail, 2 end as WARNING). The run ends with:</p>
+<pre class="code">Baseline check passed: all failures are expected.</pre>
+            <h2>Step 4: Check the warnings too</h2>
+            <p>A check can also end as a <strong>WARNING</strong> (a SHOULD the server doesn't meet). With <code>--expected-failures</code>, the suite counts a warning in a scored scenario like a failure: an unlisted one exits 1. Without a baseline, or with <code>--scenario</code>, the exit code ignores warnings, and the Skills scenarios run with <code>--scenario</code>, outside the scored set.</p>
+            <p><code>scripts/conformance.sh</code> adds a strict pass for those runs: a short Node script walks every <code>checks.json</code> the suite wrote and fails on any <code>FAILURE</code> or <code>WARNING</code>. It runs on the Skills scenarios for every binary:</p>
+<pre class="code">== Skills (SEP-2640): enumeration and manifest
+strict: every check passed (no FAILURE, no WARNING)</pre>
+            <p>mcp-better passes <strong>38 of 38</strong> Skills checks.</p>
+            <h2>Step 5: A second binary that carries the fixtures</h2>
+            <p>A baseline shows which checks a server skips. It can't show that the transport, the error shapes and the Tasks flows behind those skipped checks work. For that, mcp-better builds a second binary, <code>mcp-better-conformance</code>, from the <code>conformance/</code> folder:</p>
+            <ul>
+                <li>mcp-better's own tools, skill resources and Skills come from the real server (<code>mcp_better::BetterServer</code>).</li>
+                <li>The fixtures (<code>test_*</code>, <code>test://…</code>, fixture prompts, completions, logging, subscriptions, Tasks) are adapted from the Rust MCP SDK's own conformance server, under Apache-2.0, with a <code>NOTICE</code> and the list of changes at the top of <code>src/main.rs</code>.</li>
+                <li>It serves HTTP with the same transport settings as the real server (<code>mcp_better::http_config</code>).</li>
+                <li><code>publish = false</code>: it never ships in the crate or the npm package.</li>
+            </ul>
+            <p>This binary runs with <strong>no baseline</strong>. Every check of all 50 scenarios must pass, scored or not, with no warnings:</p>
+<pre class="code">Total: 196 passed, 0 failed
+strict: every check passed (no FAILURE, no WARNING)</pre>
+            <p>The suite itself runs no checks in one scenario, <code>tasks-status-notifications</code>: its only check is skipped, and that check's description says it is pending a <code>subscriptions/listen</code> rewrite.</p>
+            <p>Be clear about what this 100% measures: mostly the fixtures and the shared transport. The textbook run and the Skills scenarios measure the server's own code.</p>
+            <h2>Step 6: Wire it into CI</h2>
+            <p>Both runs go in the same job as the build and the tests (from <code>.github/workflows/ci.yml</code>):</p>
+<pre class="code">- uses: actions/setup-node@v6
+  with:
+    node-version: 22
+
+- name: official MCP conformance suite, textbook binary
+  env:
+    MCP_CONFORMANCE_OUT: ${{ runner.temp }}/conformance-textbook
+  run: |
+    MCP_BETTER_BIN="${{ github.workspace }}/target/debug/mcp-better" bash scripts/conformance.sh
+
+- name: conformance build (mcp-better + suite fixtures) fmt, clippy, build, test
+  working-directory: conformance
+  run: |
+    cargo fmt -- --check
+    cargo clippy --locked --all-targets -- -D warnings
+    cargo build --locked
+    cargo test --locked
+
+- name: official MCP conformance suite, conformance build, no baseline (100%)
+  env:
+    MCP_CONFORMANCE_OUT: ${{ runner.temp }}/conformance-build
+  run: |
+    MCP_BETTER_BIN="${{ github.workspace }}/conformance/target/debug/mcp-better-conformance" \
+      MCP_CONFORMANCE_BASELINE='' bash scripts/conformance.sh
+
+- name: keep conformance results when a run fails
+  if: failure()
+  uses: actions/upload-artifact@v6
+  with:
+    name: conformance-results
+    path: ${{ runner.temp }}/conformance-*
+    if-no-files-found: ignore</pre>
+            <p>(The repo pins <code>checkout</code>, <code>setup-node</code> and this <code>upload-artifact</code> by commit; the Rust toolchain, cache and install actions use tags.) The results folder is kept as a CI artifact when a run fails, so a red check can be read without re-running it.</p>
+            <h2>The catch: a fixture entry can hide a bug in your own code</h2>
+            <p>Three of the baselined checks are about <strong>declared client capabilities</strong>:</p>
+<pre class="code">  - server-stateless:sep-2575-server-rejects-undeclared-capability # fixture
+  - server-stateless:sep-2575-missing-capability-http-400 # fixture
+  - input-required-result-capability-check:sep-2322-respect-client-capabilities # fixture</pre>
+            <p>They say a server must not ask a client for something it didn't declare, and must return <code>-32021</code> (missing required client capability) instead; the third checks the HTTP 400 that goes with it. The suite runs all three only against its own fixture tools, so for the textbook binary they were baselined as "fixture", correctly.</p>
+            <p>But mcp-better has its own tool that asks the client for input mid-call: <code>confirm_echo</code> (SEP-2322, multi round-trip requests) requests an elicitation. In 0.6.0 it asked <strong>every</strong> client, declared or not:</p>
+<pre class="code">tools/call confirm_echo  with clientCapabilities: {}
+→ resultType: input_required, with an elicitation/create request</pre>
+            <p>The suite couldn't see this: its checks never call <code>confirm_echo</code>. 0.7.0 fixed it, and added the test the baseline had stood in for: a handler test over a real client/server pair that sends <code>confirm_echo</code> from a client without elicitation and expects <code>-32021</code>, and from one with elicitation and expects <code>input_required</code>.</p>
+            <p>So, for every <strong>fixture</strong> entry, ask one more question: does my own code do what this check checks? If it does, write that test yourself. The baseline says the suite can't check it; it doesn't say nothing needs checking.</p>
+            <h2>Try it</h2>
+<pre class="code">git clone https://github.com/Wolfe-Jam/mcp-better.git
+cd mcp-better
+cargo build --bins
+bash scripts/conformance.sh                       # textbook binary + baseline
+
+(cd conformance &amp;&amp; cargo build) &amp;&amp; \
+  MCP_BETTER_BIN="$(pwd)/conformance/target/debug/mcp-better-conformance" \
+  MCP_CONFORMANCE_BASELINE='' bash scripts/conformance.sh    # conformance build, strict</pre>
+            <p>You need Rust 1.88 or later, Node (for <code>npx</code>) and network access: the suite is fetched at its pinned version. The script uses bash's <code>/dev/tcp</code> and <code>seq</code>; CI runs it on Ubuntu.</p>
+            <p>To run it against another server: start the server over Streamable HTTP, run the suite with <code>--requirements 2026-07-28</code>, sort every failure into fixture, not declared or real, and put only the first two in a baseline.</p>
+            <p>Further reading: <a href="https://github.com/modelcontextprotocol/conformance">MCP conformance suite</a> · <a href="https://github.com/Wolfe-Jam/mcp-better">mcp-better on GitHub</a> · <a href="https://github.com/Wolfe-Jam/mcp-better#conformance">Conformance section of the README</a></p>
+        </article>
+
+        <p class="share" data-url="https://wolfejam.dev/blog/mcp-conformance-suite-in-ci" data-title="Run the official MCP conformance suite against your server, in CI"><span class="lab">Share: </span><span class="links"><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-conformance-suite-in-ci" target="_blank" rel="noopener">LinkedIn</a><span class="sep">·</span><a href="https://twitter.com/intent/tweet?text=Run%20the%20official%20MCP%20conformance%20suite%20against%20your%20server%2C%20in%20CI&amp;url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-conformance-suite-in-ci" target="_blank" rel="noopener">X</a><span class="sep">·</span><button type="button" class="copy">Copy link</button></span><button type="button" class="native">Share this post</button></p>
+
+        <p class="more">More about me and my work: <a href="/info">wolfejam.dev/info</a></p>
+
+        <p class="credit">— Drafted by Claude · Edited by James Wolfe</p>
+    </main>
+    <script>
+    (function () {
+        var row = document.querySelector('.share'); if (!row) return;
+        var url = row.dataset.url, title = row.dataset.title;
+        var copy = row.querySelector('.copy');
+        copy.addEventListener('click', function () {
+            var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+            else prompt('Copy this link:', url);
+        });
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            row.querySelector('.links').style.display = 'none'; row.querySelector('.lab').style.display = 'none';
+            var b = row.querySelector('.native'); b.style.display = 'inline';
+            b.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); });
+        }
+    })();
+    </script>
+    <script>
+        // WolfejamGizmo: same key as the home page, so the choice carries across the site.
+        (function () {
+            const html = document.documentElement;
+            const toggle = document.getElementById('themeToggle');
+            const gradient = document.getElementById('themeGradient');
+            const show = (t) => gradient.classList.toggle('wolfejam-gizmo__gradient--dark', t === 'dark');
+            show(html.getAttribute('data-theme'));
+            toggle.addEventListener('click', () => {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+        })();
+    </script>
+</body>
+</html>
