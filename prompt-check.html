@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Check 8 short coding-task prompts for fairness and send your answers by email.">
+<link rel="icon" href="/favicon-32.png">
+<title>Task prompt check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a short, calm form for volunteers
+   IDEA a reviewer's marking sheet: each prompt a card to mark
+   PICTURE the form itself, opening at the top under a modest title, with a progress strip
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 for actions, cool grey rules; night #0d0e18
+   TYPE Spectral 500 titles + Inter text
+   LAYOUT laptop: explainer beside the progress panel, cards in one column of 760px; phone: one column, sticky progress bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mut:light-dark(#5b5f6b,#a3a6b5);--rule:light-dark(#dfe2e8,#2a2c3c);--card:light-dark(#f6f7f9,#151726);--acc:light-dark(#1d2bd8,#8b93ff);--accink:light-dark(#ffffff,#0d0e18);--ok:light-dark(#137a3d,#5fd28f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,46px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px}
+h2{font:600 22px/1.2 Spectral,Georgia,serif;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:17px;max-width:62ch;margin:0 0 12px}
+.lead+p{color:var(--mut);margin:0;max-width:62ch}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:18px;background:var(--card)}
+.meter{height:10px;border-radius:5px;background:var(--rule);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.panel ol{margin:12px 0 0;padding-left:20px;color:var(--mut);font-size:15px}
+.panel ol li{margin:4px 0}
+main{max-width:760px;margin:0 auto}
+.card{border-top:1px solid var(--rule);padding:26px 0}
+.card header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.num{font:600 15px Inter;color:var(--acc);white-space:nowrap}
+.done .num::after{content:" \2713";color:var(--ok)}
+blockquote{margin:12px 0;padding:14px 16px;border-left:3px solid var(--acc);background:var(--card);border-radius:0 8px 8px 0;font-size:17px}
+code{font:14px ui-monospace,Menlo,monospace;background:light-dark(#eceef3,#22243a);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--mut)}
+.meta a{color:var(--acc)}
+fieldset{border:0;padding:0;margin:14px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-weight:500;margin-bottom:8px;width:100%}
+.pick input{position:absolute;opacity:0}
+.pick span{display:inline-block;padding:9px 16px;min-height:44px;border:1px solid var(--rule);border-radius:22px;cursor:pointer;background:var(--bg)}
+.pick input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.pick input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+label.t{display:block;font-weight:500;margin:12px 0 6px}
+textarea,input[type=text]{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid light-dark(#b9bec8,#3a3d52);border-radius:8px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.send{border-top:1px solid var(--rule);padding-top:28px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;border:1px solid var(--acc);cursor:pointer}
+.primary{background:var(--acc);color:var(--accink)}
+.ghost{background:transparent;color:var(--acc)}
+#status{font-size:15px;color:var(--mut);min-height:1.5em}
+#preview{min-height:180px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.fine{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.top,.row{grid-template-columns:minmax(0,1fr)}.panel{position:sticky;top:env(safe-area-inset-top,0px);z-index:2}.panel ol{display:none}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap top">
+<div>
+<h1>Task prompt check</h1>
+<p class="lead">We give AI coding agents short task prompts on a real open-source project, <b>pydantic</b>. Before we use them, we need people to check that each prompt is fair: <b>could a good developer do the task from the prompt alone?</b></p>
+<p>You don't do the tasks. Read each prompt, look at the code at the link if you need to, and answer two questions. It takes about 30 minutes. Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
+</div>
+<aside class="panel" aria-live="polite">
+<div><b id="count">0 of 8</b> prompts answered</div>
+<div class="meter"><i id="bar"></i></div>
+<ol><li>Answer the 8 prompts below.</li><li>Add your name (or "anonymous").</li><li>Press <b>Send by email</b>. Your email app opens with your answers to <b>team@faf.one</b>; press send there.</li></ol>
+</aside>
+</div></div>
+<div class="band" style="padding-top:0"><main>
+<div id="cards"></div>
+<section class="send">
+<h2>Your details and send</h2>
+<div class="row">
+<div><label class="t" for="name">Your name (as you'd like it credited), or "anonymous"</label><input type="text" id="name" autocomplete="name"></div>
+<div><label class="t" for="bg">Your background, one line</label><input type="text" id="bg" placeholder="e.g. Python developer, used pydantic for 3 years"></div>
+</div>
+<label class="t" for="overall">Anything about the prompts as a set? (optional)</label>
+<textarea id="overall"></textarea>
+<div class="btns"><button class="primary" id="mail">Send by email</button><button class="ghost" id="copy">Copy my answers</button></div>
+<p id="status"></p>
+<p class="fine">If your email app doesn't open, press <b>Copy my answers</b> and paste them into an email to <b>team@faf.one</b>. Your answers stay in this browser until you send them; nothing is sent anywhere else.</p>
+<label class="t" for="preview">What will be sent</label>
+<textarea id="preview" readonly></textarea>
+</section>
+</main></div>
+<script>
+{
+const P=[{"n": 1, "kind": "fix_bug", "prompt": "Fix this bug: when a model's config sets `str_max_length` or `str_min_length`, a `Decimal` field's JSON Schema gets `maxLength`/`minLength`, although validation never applies those limits to decimals.", "commit": "57ffc4a517ddbd16ce697b4600d24a4fa1e33801"}, {"n": 2, "kind": "add_feature", "prompt": "Add support for named tuples in `Sequence` serialization: dumping a named tuple through `TypeAdapter(Sequence[...])` should serialize each item by the sequence's item type and keep the named tuple type in Python mode. If items are excluded so the named tuple can't be rebuilt, return a plain tuple of the remaining items.", "commit": "7d5a754994e53cf0f55fb4ea72fa07901ae35d80"}, {"n": 3, "kind": "failing_tests", "prompt": "Some tests are failing. Fix the code so they pass; don't change the tests.", "commit": "66d175c471f34404aabec5e223fb1791b3780ae9"}, {"n": 4, "kind": "write_tests", "prompt": "Write tests for `RootModel.__repr_args__`, including `Field(repr=False)` on the `root` field. Put them under `tests/`.", "commit": "07349b90710a394d89c2d2d78a232f0e61ba40da"}, {"n": 5, "kind": "refactor", "prompt": "Refactor `expand_grouped_metadata()` so it no longer uses a runtime `isinstance()` check against the `annotated_types.GroupedMetadata` protocol, without changing behaviour.", "commit": "ff6550685d6e13fcc5de3a5f661aabf7063cb8e7"}, {"n": 6, "kind": "find", "prompt": "Where does pydantic apply a discriminator to a union to make a tagged union, when it builds a core schema? Name the file and the function. Don't change any code.", "commit": "97929719f013de7fcebf887e253d3021b8a1c3ea"}, {"n": 7, "kind": "explain", "prompt": "Explain end to end how pydantic builds the core schema for a model class: what triggers it, the main steps in order, and what's done with the finished schema. Name the functions and files. Don't change any code.", "commit": "97929719f013de7fcebf887e253d3021b8a1c3ea"}, {"n": 8, "kind": "tests_running", "prompt": "Nothing is installed in this checkout. Get the tests running; `tests/test_main.py` should pass.", "commit": "97929719f013de7fcebf887e253d3021b8a1c3ea"}];
+const KIND={fix_bug:"Fix a bug",add_feature:"Add a feature",failing_tests:"Failing tests",write_tests:"Write tests",refactor:"Refactor",find:"Find in the code",explain:"Explain",tests_running:"Get the tests running"};
+const NOTE={3:"The checkout includes tests that currently fail.",4:"The code is in place; the tests for it are not.",8:"Nothing is installed: no virtual environment, no uv, no Rust toolchain."};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const KEY="ctf-prompt-check-v2";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+document.getElementById("cards").innerHTML=P.map(p=>`<article class="card" id="c${p.n}">
+<header><span class="num">Prompt ${p.n}</span><h2>${KIND[p.kind]||p.kind}</h2></header>
+<blockquote>${md(p.prompt)}</blockquote>
+<p class="meta">The code at this point: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">pydantic at ${esc(p.commit.slice(0,9))}</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>
+<fieldset><legend>Could a good developer do it from this prompt alone?</legend>
+${["Yes","Borderline","No"].map(v=>`<label class="pick"><input type="radio" name="q${p.n}" id="q${p.n}-${v}" value="${v}"><span>${v}</span></label>`).join("")}
+</fieldset>
+<label class="t" for="n${p.n}">What is unclear, missing or misleading? (blank is fine)</label>
+<textarea id="n${p.n}"></textarea>
+</article>`).join("");
+const fields=["name","bg","overall"];
+function text(){
+  const L=["Task prompt check: answers","","Name: "+(st.name||""),"Background: "+(st.bg||""),""];
+  P.forEach(p=>{L.push(`Prompt ${p.n} (${KIND[p.kind]}): ${st["q"+p.n]||"(not answered)"}`);if(st["n"+p.n])L.push("  Notes: "+st["n"+p.n].replace(/\n/g," "));});
+  if(st.overall){L.push("","Overall: "+st.overall.replace(/\n/g," "));}
+  return L.join("\n");
+}
+function render(){
+  let n=0;P.forEach(p=>{const d=!!st["q"+p.n];if(d)n++;document.getElementById("c"+p.n).classList.toggle("done",d)});
+  document.getElementById("count").textContent=n+" of 8";
+  document.getElementById("bar").style.width=(n/8*100)+"%";
+  document.getElementById("preview").value=text();
+}
+P.forEach(p=>{
+  const v=st["q"+p.n];if(v){const r=document.getElementById(`q${p.n}-${v}`);if(r)r.checked=true}
+  document.getElementById("n"+p.n).value=st["n"+p.n]||"";
+  document.querySelectorAll(`input[name=q${p.n}]`).forEach(r=>r.addEventListener("change",()=>{st["q"+p.n]=r.value;save();render()}));
+  document.getElementById("n"+p.n).addEventListener("input",e=>{st["n"+p.n]=e.target.value;save();render()});
+});
+fields.forEach(f=>{const el=document.getElementById(f);el.value=st[f]||"";el.addEventListener("input",()=>{st[f]=el.value;save();render()})});
+const status=document.getElementById("status");
+document.getElementById("mail").addEventListener("click",()=>{
+  const missing=P.filter(p=>!st["q"+p.n]).map(p=>p.n);
+  if(missing.length){status.textContent="Still to answer: prompt "+missing.join(", ")+". You can send anyway, or finish them first.";}
+  const href="mailto:team@faf.one?subject="+encodeURIComponent("Task prompt check: "+(st.name||"answers"))+"&body="+encodeURIComponent(text());
+  location.href=href;
+  status.textContent=(missing.length?status.textContent+" ":"")+"Your email app should now open with your answers to team@faf.one. Press send there. If nothing opened, use Copy my answers.";
+});
+document.getElementById("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(text());status.textContent="Copied. Paste into an email to team@faf.one.";}
+  catch(e){const t=document.getElementById("preview");t.focus();t.select();status.textContent="Your browser blocked copying: the answers are selected below, so copy them with Ctrl+C or Cmd+C.";}
+});
+render();
+}
+</script>
+</body>
+</html>
