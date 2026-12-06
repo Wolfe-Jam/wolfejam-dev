@@ -68,8 +68,8 @@ pre.sees{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:
 <div class="band"><div class="wrap top">
 <div>
 <h1>Task prompt check</h1>
-<p class="lead">We give AI coding agents short task prompts on a real open-source project, <b>pydantic</b>. Before we use them, we need people to check that each prompt is fair: <b>could a good developer do the task from the prompt alone?</b></p>
-<p>You don't do the tasks. Read each prompt and answer two questions; the code links are optional. <b>There are 3 prompts, about 2 minutes in all.</b> Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
+<p class="lead">We give AI coding agents short task prompts on a real open-source project, <b>pydantic</b>. Before we use them, we need people to check that each prompt is fair: <b>could a good developer do the task from what's shown?</b></p>
+<p>You don't do the tasks. Read each prompt and answer two questions; the code links are optional. <b>There are 3 prompts, about 2 minutes in all.</b> Please don't look up the pull requests that later changed this code: we want to know whether what's on this page is enough.</p>
 <p><b>There are no wrong answers:</b> your first impression is exactly what we need, and a "No" or "Borderline" helps most.</p>
 </div>
 <aside class="panel" aria-live="polite">
@@ -115,7 +115,7 @@ document.getElementById("cards").innerHTML=ORDER.map(n=>P.find(p=>p.n===n)).map(
 <blockquote>${md(p.prompt)}</blockquote>
 ${p.sees?`<p class="meta">${NOTE[p.n]?esc(NOTE[p.n])+" ":""}What the agent sees if it runs the tests:</p><pre class="sees">${esc(p.sees)}</pre>`
   :`<p class="meta">Optional, if you want to look: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">the code at this point (pydantic at ${esc(p.commit.slice(0,9))})</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>`}
-<fieldset><legend>Could a good developer do it from this prompt alone?</legend>
+<fieldset><legend>Could a good developer do it from what's shown here?</legend>
 ${["Yes","Borderline","No"].map(v=>`<label class="pick"><input type="radio" name="q${p.n}" id="q${p.n}-${v}" value="${v}"><span>${v}</span></label>`).join("")}
 </fieldset>
 <label class="t" for="n${p.n}">What is unclear, missing or misleading? (blank is fine)</label>
