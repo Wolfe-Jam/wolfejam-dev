@@ -13,8 +13,9 @@ const idsFor = (s) => (typeof s === "string" && Object.hasOwn(SURVEYS, s) ? SURV
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "storage not configured" }, 503);
   if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) return json({ ok: false, error: "json only" }, 415);
-  const origin = request.headers.get("origin");
-  if (origin) { try { if (new URL(origin).host !== new URL(request.url).host) return json({ ok: false, error: "wrong origin" }, 403); } catch { return json({ ok: false, error: "wrong origin" }, 403); } }
+  const origin = request.headers.get("origin");   // every browser sends Origin on a fetch POST
+  try { if (!origin || new URL(origin).host !== new URL(request.url).host) return json({ ok: false, error: "wrong origin" }, 403); }
+  catch { return json({ ok: false, error: "wrong origin" }, 403); }
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ ok: false, error: "too large" }, 413);
   let b;
@@ -32,8 +33,8 @@ export async function onRequestPost({ request, env }) {
   }
   if (!answered) return json({ ok: false, error: "no answers" }, 400);
   const ua = request.headers.get("user-agent") || "";
-  const kind = clip(b.hp_extra) ? "trap" : /bot|crawl|spider|curl|python|httpx|node-fetch|go-http/i.test(ua) ? "automated" : "browser";
-  const cid = /^[A-Za-z0-9-]{8,64}$/.test(b.cid || "") ? b.cid : null;
+  const kind = clip(b.hp_extra) ? "trap" : /(?<!cu)bot\b|bot\/|crawl|spider|curl\/|python|httpx|node-fetch|go-http/i.test(ua) ? "automated" : "browser";
+  const cid = typeof b.cid === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.cid) ? b.cid : null;
   const now = new Date().toISOString();
   await env.DB.prepare(
     `INSERT INTO responses (survey, received_at, name, contact, background, answers, overall, answered, ua_kind, client_id)
@@ -41,7 +42,7 @@ export async function onRequestPost({ request, env }) {
      ON CONFLICT(survey, client_id) DO UPDATE SET name=excluded.name, contact=excluded.contact, background=excluded.background,
        answers=excluded.answers, overall=excluded.overall, answered=excluded.answered, ua_kind=excluded.ua_kind, updated_at=?`
   ).bind(b.survey, now, clip(b.name), clip(b.contact), clip(b.background), JSON.stringify(answers), clip(b.overall), answered, kind, cid, now).run();
-  return json({ ok: true, answered });
+  return json({ ok: true, answered, ref: cid ? cid.slice(0, 8) : null });
 }
 
 export async function onRequestGet({ request, env }) {

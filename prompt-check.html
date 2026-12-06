@@ -92,7 +92,7 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 <div class="btns"><button class="primary" id="submit">Submit</button><button class="ghost" id="mail">Or send by email</button><button class="ghost" id="copy">Copy my answers</button></div>
 <p id="status" aria-live="polite"></p>
 <div id="tally" hidden tabindex="-1" role="status" aria-live="polite"></div>
-<p class="fine"><b>Submit</b> stores your answers, with the time and whether they came from a browser, in a Cloudflare database used only for this study. The answer counts (never your words) are shown on this page after you submit. Your name and contact are optional; you're credited by name only if you give one. To have your answers deleted, email <b>team@faf.one</b>. Your answers also stay in this browser so you can send an update. Prefer email? <b>Or send by email</b> opens your email app to <b>team@faf.one</b>.</p>
+<p class="fine"><b>Submit</b> stores your answers, with the time and whether they came from a browser, in a Cloudflare database used only for this study. The answer counts (never your words) are shown on this page after you submit. Your name and contact are optional; you're credited by name only if you give one. To have your answers deleted, email <b>team@faf.one</b> with the reference shown after you submit. Your answers also stay in this browser so you can send an update. Prefer email? <b>Or send by email</b> opens your email app to <b>team@faf.one</b>.</p>
 <label class="t" for="preview">What will be sent</label>
 <textarea id="preview" readonly></textarea>
 </section>
@@ -161,13 +161,13 @@ async function showTally(focus){
 }
 sub.addEventListener("click",async()=>{
   const answers={};let n=0;
-  P.forEach(p=>{if(st["q"+p.n]){answers[p.n]=st["q"+p.n];n++}if(st["n"+p.n])answers["n"+p.n]=st["n"+p.n]});
+  P.forEach(p=>{if(st["q"+p.n]){answers[p.n]=st["q"+p.n];n++}if(st["n"+p.n])answers["n"+p.n]=st["n"+p.n].slice(0,2000)});
   if(!n){status.textContent="Click an answer on at least one prompt first.";return}
   sub.disabled=true;status.textContent="Sending…";
   try{
-    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({survey:SURVEY,name:st.name||"",contact:st.contact||"",background:st.bg||"",overall:st.overall||"",answers,hp_extra:document.getElementById("hp_extra").value,cid:st.cid})});
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({survey:SURVEY,name:st.name||"",contact:st.contact||"",background:st.bg||"",overall:(st.overall||"").slice(0,2000),answers,hp_extra:document.getElementById("hp_extra").value,cid:st.cid})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&d.ok){st.submitted=new Date().toISOString();save();sub.textContent="Submitted ✓ (send an update)";status.textContent="Thank you: "+n+" of 8 received. Change anything and press again: your update replaces these answers.";showTally(true);}
+    if(r.ok&&d.ok){st.submitted=new Date().toISOString();save();sub.textContent="Submitted ✓ (send an update)";status.textContent="Thank you: "+n+" of 8 received (your reference: "+(d.ref||"none")+"). Change anything and press again: your update replaces these answers.";showTally(true);}
     else{status.textContent="That didn't go through ("+(d.error||r.status)+"). Please use Or send by email instead.";}
   }catch(e){status.textContent="That didn't go through (no connection). Please use Or send by email instead.";}
   sub.disabled=false;
