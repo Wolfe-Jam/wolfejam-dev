@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="Check 8 short coding-task prompts for fairness and send your answers by email.">
+<meta name="description" content="Read eight short coding task prompts and tell us if each is fair. Click answers and submit; answer as many as you like.">
 <link rel="icon" href="/favicon-32.png">
 <title>Task prompt check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,28 +68,31 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 <div>
 <h1>Task prompt check</h1>
 <p class="lead">We give AI coding agents short task prompts on a real open-source project, <b>pydantic</b>. Before we use them, we need people to check that each prompt is fair: <b>could a good developer do the task from the prompt alone?</b></p>
-<p>You don't do the tasks. Read each prompt, look at the code at the link if you need to, and answer two questions. It takes about 10–15 minutes. Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
+<p>You don't do the tasks. Read each prompt, look at the code at the link if you need to, and answer two questions. <b>Answer as many as you like:</b> the first few take a minute each, all eight about 10 minutes. Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
 <p><b>There are no wrong answers:</b> your first impression is exactly what we need, and a "No" or "Borderline" helps most.</p>
 </div>
 <aside class="panel" aria-live="polite">
 <div><b id="count">0 of 8</b> prompts answered</div>
 <div class="meter"><i id="bar"></i></div>
-<ol><li>Answer the 8 prompts below.</li><li>Add your name (or "anonymous").</li><li>Press <b>Send by email</b>. Your email app opens with your answers to <b>team@faf.one</b>; press send there.</li></ol>
+<ol><li>Click an answer on as many prompts as you like.</li><li>Name and email or handle are optional.</li><li>Press <b>Submit</b>. That's it: no email app needed.</li></ol>
 </aside>
 </div></div>
 <div class="band" style="padding-top:0"><main>
 <div id="cards"></div>
 <section class="send">
-<h2>Your details and send</h2>
+<h2>Submit your answers</h2>
 <div class="row">
-<div><label class="t" for="name">Your name (as you'd like it credited), or "anonymous"</label><input type="text" id="name" autocomplete="name"></div>
-<div><label class="t" for="bg">Your background, one line</label><input type="text" id="bg" placeholder="e.g. Python developer, used pydantic for 3 years"></div>
+<div><label class="t" for="name">Your name, for credit (optional)</label><input type="text" id="name" autocomplete="name"></div>
+<div><label class="t" for="contact">Email or handle (optional)</label><input type="text" id="contact" autocomplete="off" placeholder="e.g. @you on X or GitHub"></div>
 </div>
+<label class="t" for="bg">Your background, one line (optional)</label><input type="text" id="bg" placeholder="e.g. Python developer, used pydantic for 3 years">
+<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="hp_extra">Leave this empty</label><input type="text" id="hp_extra" name="hp_extra" tabindex="-1" autocomplete="off"></div>
 <label class="t" for="overall">Anything about the prompts as a set? (optional)</label>
 <textarea id="overall"></textarea>
-<div class="btns"><button class="primary" id="mail">Send by email</button><button class="ghost" id="copy">Copy my answers</button></div>
-<p id="status"></p>
-<p class="fine">If your email app doesn't open, press <b>Copy my answers</b> and paste them into an email to <b>team@faf.one</b>. Your answers stay in this browser until you send them; nothing is sent anywhere else.</p>
+<div class="btns"><button class="primary" id="submit">Submit</button><button class="ghost" id="mail">Or send by email</button><button class="ghost" id="copy">Copy my answers</button></div>
+<p id="status" aria-live="polite"></p>
+<div id="tally" hidden tabindex="-1" role="status" aria-live="polite"></div>
+<p class="fine"><b>Submit</b> stores your answers, with the time and whether they came from a browser, in a Cloudflare database used only for this study. The answer counts (never your words) are shown on this page after you submit. Your name and contact are optional; you're credited by name only if you give one. To have your answers deleted, email <b>team@faf.one</b> with the reference shown after you submit. Your answers also stay in this browser so you can send an update. Prefer email? <b>Or send by email</b> opens your email app to <b>team@faf.one</b>.</p>
 <label class="t" for="preview">What will be sent</label>
 <textarea id="preview" readonly></textarea>
 </section>
@@ -104,7 +107,8 @@ const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
 const KEY="ctf-prompt-check-v2";
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-document.getElementById("cards").innerHTML=P.map(p=>`<article class="card" id="c${p.n}">
+const ORDER=[1,6,4,3,8,5,2,7];
+document.getElementById("cards").innerHTML=ORDER.map(n=>P.find(p=>p.n===n)).map(p=>`<article class="card" id="c${p.n}">
 <header><span class="num">Prompt ${p.n}</span><h2>${KIND[p.kind]||p.kind}</h2></header>
 <blockquote>${md(p.prompt)}</blockquote>
 <p class="meta">The code at this point: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">pydantic at ${esc(p.commit.slice(0,9))}</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>
@@ -114,9 +118,9 @@ ${["Yes","Borderline","No"].map(v=>`<label class="pick"><input type="radio" name
 <label class="t" for="n${p.n}">What is unclear, missing or misleading? (blank is fine)</label>
 <textarea id="n${p.n}"></textarea>
 </article>`).join("");
-const fields=["name","bg","overall"];
+const fields=["name","contact","bg","overall"];
 function text(){
-  const L=["Task prompt check: answers","","Name: "+(st.name||""),"Background: "+(st.bg||""),""];
+  const L=["Task prompt check: answers","","Name: "+(st.name||""),"Contact: "+(st.contact||""),"Background: "+(st.bg||""),""];
   P.forEach(p=>{L.push(`Prompt ${p.n} (${KIND[p.kind]}): ${st["q"+p.n]||"(not answered)"}`);if(st["n"+p.n])L.push("  Notes: "+st["n"+p.n].replace(/\n/g," "));});
   if(st.overall){L.push("","Overall: "+st.overall.replace(/\n/g," "));}
   return L.join("\n");
@@ -146,6 +150,29 @@ document.getElementById("copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(text());status.textContent="Copied. Paste into an email to team@faf.one.";}
   catch(e){const t=document.getElementById("preview");t.focus();t.select();status.textContent="Your browser blocked copying: the answers are selected below, so copy them with Ctrl+C or Cmd+C.";}
 });
+const SURVEY="pydantic-v2.1", API="/api/prompt-check";
+if(!st.cid){st.cid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));save();}
+const sub=document.getElementById("submit"), tally=document.getElementById("tally");
+async function showTally(focus){
+  try{const r=await fetch(API+"?survey="+SURVEY);const d=await r.json();if(!d.ok)return;
+    tally.innerHTML="<h3>Answers so far ("+d.responses+(d.responses===1?" response":" responses")+")</h3><ul>"+
+      ORDER.map(n=>{const c=d.prompts[n]||{};return `<li>Prompt ${n} (${esc(KIND[P.find(p=>p.n===n).kind])}): Yes ${c.Yes||0} · Borderline ${c.Borderline||0} · No ${c.No||0}</li>`}).join("")+"</ul>";
+    tally.hidden=false;if(focus)tally.focus();}catch(e){}
+}
+sub.addEventListener("click",async()=>{
+  const answers={};let n=0;
+  P.forEach(p=>{if(st["q"+p.n]){answers[p.n]=st["q"+p.n];n++}if(st["n"+p.n])answers["n"+p.n]=st["n"+p.n].slice(0,2000)});
+  if(!n){status.textContent="Click an answer on at least one prompt first.";return}
+  sub.disabled=true;status.textContent="Sending…";
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({survey:SURVEY,name:st.name||"",contact:st.contact||"",background:st.bg||"",overall:(st.overall||"").slice(0,2000),answers,hp_extra:document.getElementById("hp_extra").value,cid:st.cid})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.ok){st.submitted=new Date().toISOString();save();sub.textContent="Submitted ✓ (send an update)";status.textContent="Thank you: "+n+" of 8 received (your reference: "+(d.ref||"none")+"). Change anything and press again: your update replaces these answers.";showTally(true);}
+    else{status.textContent="That didn't go through ("+(d.error||r.status)+"). Please use Or send by email instead.";}
+  }catch(e){status.textContent="That didn't go through (no connection). Please use Or send by email instead.";}
+  sub.disabled=false;
+});
+if(st.submitted){sub.textContent="Submitted ✓ (send an update)";showTally();}
 render();
 }
 </script>
