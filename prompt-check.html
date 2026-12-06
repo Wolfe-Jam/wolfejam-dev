@@ -59,6 +59,7 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 #status{font-size:15px;color:var(--mut);min-height:1.5em}
 #preview{min-height:180px;font:14px/1.5 ui-monospace,Menlo,monospace}
 .fine{font-size:14px;color:var(--mut)}
+pre.sees{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:6px 0 4px}
 @media(max-width:760px){.top,.row{grid-template-columns:minmax(0,1fr)}.panel{position:sticky;top:env(safe-area-inset-top,0px);z-index:2}.panel ol{display:none}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
@@ -68,7 +69,7 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 <div>
 <h1>Task prompt check</h1>
 <p class="lead">We give AI coding agents short task prompts on a real open-source project, <b>pydantic</b>. Before we use them, we need people to check that each prompt is fair: <b>could a good developer do the task from the prompt alone?</b></p>
-<p>You don't do the tasks. Read each prompt, look at the code at the link if you need to, and answer two questions. <b>There are 3 prompts, about 2 minutes in all.</b> Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
+<p>You don't do the tasks. Read each prompt and answer two questions; the code links are optional. <b>There are 3 prompts, about 2 minutes in all.</b> Please don't look up the pull requests that later changed this code: we want to know what the prompt itself says.</p>
 <p><b>There are no wrong answers:</b> your first impression is exactly what we need, and a "No" or "Borderline" helps most.</p>
 </div>
 <aside class="panel" aria-live="polite">
@@ -99,7 +100,7 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 </main></div>
 <script>
 {
-const P=[{"n": 2, "kind": "add_feature", "prompt": "Add support for named tuples in `Sequence` serialization: dumping a named tuple through `TypeAdapter(Sequence[...])` should serialize each item by the sequence's item type and keep the named tuple type in Python mode (in JSON mode, a list). If items are excluded so the named tuple can't be rebuilt, return a plain tuple of the remaining items.", "commit": "7d5a754994e53cf0f55fb4ea72fa07901ae35d80"}, {"n": 3, "kind": "failing_tests", "prompt": "Some tests are failing. Fix the code so they pass; don't change the tests.", "commit": "66d175c471f34404aabec5e223fb1791b3780ae9"}, {"n": 5, "kind": "refactor", "prompt": "Refactor `expand_grouped_metadata()` so it no longer uses a runtime `isinstance()` check against the `annotated_types.GroupedMetadata` protocol, without changing behaviour.", "commit": "ff6550685d6e13fcc5de3a5f661aabf7063cb8e7"}];
+const P=[{"n": 2, "kind": "add_feature", "prompt": "Add support for named tuples in `Sequence` serialization: dumping a named tuple through `TypeAdapter(Sequence[...])` should serialize each item by the sequence's item type and keep the named tuple type in Python mode (in JSON mode, a list). If items are excluded so the named tuple can't be rebuilt, return a plain tuple of the remaining items.", "commit": "7d5a754994e53cf0f55fb4ea72fa07901ae35d80"}, {"n": 3, "kind": "failing_tests", "prompt": "Some tests are failing. Fix the code so they pass; don't change the tests.", "commit": "66d175c471f34404aabec5e223fb1791b3780ae9", "sees": "$ python -m pytest tests\n...\nFAILED tests/types/test_bytesize.py::test_bytesize_human_readable_unit_boundary[1048575-False-1.0MiB]\n  AssertionError: assert '1024.0KiB' == '1.0MiB'\nFAILED tests/types/test_bytesize.py::test_bytesize_human_readable_unit_boundary[-1048575-False--1.0MiB]\n  AssertionError: assert '-1024.0KiB' == '-1.0MiB'\nFAILED tests/types/test_bytesize.py::test_bytesize_human_readable_unit_boundary[999999-True-1.0MB]\n  AssertionError: assert '1000.0KB' == '1.0MB'\n3 failed, 12715 passed, 477 skipped, 36 xfailed in 109.87s"}, {"n": 5, "kind": "refactor", "prompt": "Refactor `expand_grouped_metadata()` so it no longer uses a runtime `isinstance()` check against the `annotated_types.GroupedMetadata` protocol, without changing behaviour.", "commit": "ff6550685d6e13fcc5de3a5f661aabf7063cb8e7"}];
 const KIND={fix_bug:"Fix a bug",add_feature:"Add a feature",failing_tests:"Failing tests",write_tests:"Write tests",refactor:"Refactor",find:"Find in the code",explain:"Explain",tests_running:"Get the tests running"};
 const NOTE={3:"The checkout includes tests that currently fail."};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -112,7 +113,8 @@ const POS=Object.fromEntries(ORDER.map((n,i)=>[n,i+1]));   // what the reader se
 document.getElementById("cards").innerHTML=ORDER.map(n=>P.find(p=>p.n===n)).map(p=>`<article class="card" id="c${p.n}">
 <header><span class="num">Prompt ${POS[p.n]}</span><h2>${KIND[p.kind]||p.kind}</h2></header>
 <blockquote>${md(p.prompt)}</blockquote>
-<p class="meta">The code at this point: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">pydantic at ${esc(p.commit.slice(0,9))}</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>
+${p.sees?`<p class="meta">${NOTE[p.n]?esc(NOTE[p.n])+" ":""}What the agent sees if it runs the tests:</p><pre class="sees">${esc(p.sees)}</pre>`
+  :`<p class="meta">Optional, if you want to look: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">the code at this point (pydantic at ${esc(p.commit.slice(0,9))})</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>`}
 <fieldset><legend>Could a good developer do it from this prompt alone?</legend>
 ${["Yes","Borderline","No"].map(v=>`<label class="pick"><input type="radio" name="q${p.n}" id="q${p.n}-${v}" value="${v}"><span>${v}</span></label>`).join("")}
 </fieldset>
