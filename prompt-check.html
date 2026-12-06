@@ -107,9 +107,10 @@ const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
 const KEY="ctf-prompt-check-v2";
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const ORDER=[1,6,4,3,8,5,2,7];
+const ORDER=[1,6,4,3,8,5,2,7];   // display order, easy first; ids stay as data keys
+const POS=Object.fromEntries(ORDER.map((n,i)=>[n,i+1]));   // what the reader sees: 1-8 in page order
 document.getElementById("cards").innerHTML=ORDER.map(n=>P.find(p=>p.n===n)).map(p=>`<article class="card" id="c${p.n}">
-<header><span class="num">Prompt ${p.n}</span><h2>${KIND[p.kind]||p.kind}</h2></header>
+<header><span class="num">Prompt ${POS[p.n]}</span><h2>${KIND[p.kind]||p.kind}</h2></header>
 <blockquote>${md(p.prompt)}</blockquote>
 <p class="meta">The code at this point: <a href="https://github.com/pydantic/pydantic/tree/${esc(p.commit)}">pydantic at ${esc(p.commit.slice(0,9))}</a>${NOTE[p.n]?" · "+esc(NOTE[p.n]):""}</p>
 <fieldset><legend>Could a good developer do it from this prompt alone?</legend>
@@ -121,7 +122,7 @@ ${["Yes","Borderline","No"].map(v=>`<label class="pick"><input type="radio" name
 const fields=["name","contact","bg","overall"];
 function text(){
   const L=["Task prompt check: answers","","Name: "+(st.name||""),"Contact: "+(st.contact||""),"Background: "+(st.bg||""),""];
-  P.forEach(p=>{L.push(`Prompt ${p.n} (${KIND[p.kind]}): ${st["q"+p.n]||"(not answered)"}`);if(st["n"+p.n])L.push("  Notes: "+st["n"+p.n].replace(/\n/g," "));});
+  ORDER.map(n=>P.find(p=>p.n===n)).forEach(p=>{L.push(`Prompt ${POS[p.n]} (${KIND[p.kind]}): ${st["q"+p.n]||"(not answered)"}`);if(st["n"+p.n])L.push("  Notes: "+st["n"+p.n].replace(/\n/g," "));});
   if(st.overall){L.push("","Overall: "+st.overall.replace(/\n/g," "));}
   return L.join("\n");
 }
@@ -140,7 +141,7 @@ P.forEach(p=>{
 fields.forEach(f=>{const el=document.getElementById(f);el.value=st[f]||"";el.addEventListener("input",()=>{st[f]=el.value;save();render()})});
 const status=document.getElementById("status");
 document.getElementById("mail").addEventListener("click",()=>{
-  const missing=P.filter(p=>!st["q"+p.n]).map(p=>p.n);
+  const missing=ORDER.filter(n=>!st["q"+n]).map(n=>POS[n]);
   if(missing.length){status.textContent="Still to answer: prompt "+missing.join(", ")+". You can send anyway, or finish them first.";}
   const href="mailto:team@faf.one?subject="+encodeURIComponent("Task prompt check: "+(st.name||"answers"))+"&body="+encodeURIComponent(text());
   location.href=href;
@@ -156,7 +157,7 @@ const sub=document.getElementById("submit"), tally=document.getElementById("tall
 async function showTally(focus){
   try{const r=await fetch(API+"?survey="+SURVEY);const d=await r.json();if(!d.ok)return;
     tally.innerHTML="<h3>Answers so far ("+d.responses+(d.responses===1?" response":" responses")+")</h3><ul>"+
-      ORDER.map(n=>{const c=d.prompts[n]||{};return `<li>Prompt ${n} (${esc(KIND[P.find(p=>p.n===n).kind])}): Yes ${c.Yes||0} · Borderline ${c.Borderline||0} · No ${c.No||0}</li>`}).join("")+"</ul>";
+      ORDER.map(n=>{const c=d.prompts[n]||{};return `<li>Prompt ${POS[n]} (${esc(KIND[P.find(p=>p.n===n).kind])}): Yes ${c.Yes||0} · Borderline ${c.Borderline||0} · No ${c.No||0}</li>`}).join("")+"</ul>";
     tally.hidden=false;if(focus)tally.focus();}catch(e){}
 }
 sub.addEventListener("click",async()=>{
