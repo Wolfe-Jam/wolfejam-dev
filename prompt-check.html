@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="Check 8 short coding-task prompts for fairness and send your answers by email.">
+<meta name="description" content="Read eight short coding task prompts and tell us if each is fair. Click answers and submit; answer as many as you like.">
 <link rel="icon" href="/favicon-32.png">
 <title>Task prompt check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,7 +72,7 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 <p><b>There are no wrong answers:</b> your first impression is exactly what we need, and a "No" or "Borderline" helps most.</p>
 </div>
 <aside class="panel" aria-live="polite">
-<div><b id="count">0 of 8</b> prompts answered (any number helps)</div>
+<div><b id="count">0 of 8</b> prompts answered</div>
 <div class="meter"><i id="bar"></i></div>
 <ol><li>Click an answer on as many prompts as you like.</li><li>Name and email or handle are optional.</li><li>Press <b>Submit</b>. That's it: no email app needed.</li></ol>
 </aside>
@@ -83,16 +83,16 @@ button{font:600 16px Inter;padding:12px 20px;min-height:46px;border-radius:8px;b
 <h2>Submit your answers</h2>
 <div class="row">
 <div><label class="t" for="name">Your name, for credit (optional)</label><input type="text" id="name" autocomplete="name"></div>
-<div><label class="t" for="contact">Email or handle (optional)</label><input type="text" id="contact" autocomplete="email" placeholder="e.g. @you on X or GitHub"></div>
+<div><label class="t" for="contact">Email or handle (optional)</label><input type="text" id="contact" autocomplete="off" placeholder="e.g. @you on X or GitHub"></div>
 </div>
 <label class="t" for="bg">Your background, one line (optional)</label><input type="text" id="bg" placeholder="e.g. Python developer, used pydantic for 3 years">
-<input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="hp_extra">Leave this empty</label><input type="text" id="hp_extra" name="hp_extra" tabindex="-1" autocomplete="off"></div>
 <label class="t" for="overall">Anything about the prompts as a set? (optional)</label>
 <textarea id="overall"></textarea>
 <div class="btns"><button class="primary" id="submit">Submit</button><button class="ghost" id="mail">Or send by email</button><button class="ghost" id="copy">Copy my answers</button></div>
 <p id="status" aria-live="polite"></p>
-<div id="tally" hidden></div>
-<p class="fine"><b>Submit</b> stores your answers in wolfejam.dev's own database, read only for this study. Your name and contact are optional; you're credited by name only if you give one. Until you submit, your answers stay in this browser. Prefer email? <b>Or send by email</b> opens your email app to <b>team@faf.one</b>.</p>
+<div id="tally" hidden tabindex="-1" role="status" aria-live="polite"></div>
+<p class="fine"><b>Submit</b> stores your answers, with the time and whether they came from a browser, in a Cloudflare database used only for this study. The answer counts (never your words) are shown on this page after you submit. Your name and contact are optional; you're credited by name only if you give one. To have your answers deleted, email <b>team@faf.one</b>. Your answers also stay in this browser so you can send an update. Prefer email? <b>Or send by email</b> opens your email app to <b>team@faf.one</b>.</p>
 <label class="t" for="preview">What will be sent</label>
 <textarea id="preview" readonly></textarea>
 </section>
@@ -151,12 +151,13 @@ document.getElementById("copy").addEventListener("click",async()=>{
   catch(e){const t=document.getElementById("preview");t.focus();t.select();status.textContent="Your browser blocked copying: the answers are selected below, so copy them with Ctrl+C or Cmd+C.";}
 });
 const SURVEY="pydantic-v2.1", API="/api/prompt-check";
+if(!st.cid){st.cid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));save();}
 const sub=document.getElementById("submit"), tally=document.getElementById("tally");
-async function showTally(){
+async function showTally(focus){
   try{const r=await fetch(API+"?survey="+SURVEY);const d=await r.json();if(!d.ok)return;
     tally.innerHTML="<h3>Answers so far ("+d.responses+(d.responses===1?" response":" responses")+")</h3><ul>"+
       ORDER.map(n=>{const c=d.prompts[n]||{};return `<li>Prompt ${n} (${esc(KIND[P.find(p=>p.n===n).kind])}): Yes ${c.Yes||0} · Borderline ${c.Borderline||0} · No ${c.No||0}</li>`}).join("")+"</ul>";
-    tally.hidden=false;}catch(e){}
+    tally.hidden=false;if(focus)tally.focus();}catch(e){}
 }
 sub.addEventListener("click",async()=>{
   const answers={};let n=0;
@@ -164,9 +165,9 @@ sub.addEventListener("click",async()=>{
   if(!n){status.textContent="Click an answer on at least one prompt first.";return}
   sub.disabled=true;status.textContent="Sending…";
   try{
-    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({survey:SURVEY,name:st.name||"",contact:st.contact||"",background:st.bg||"",overall:st.overall||"",answers,website:document.getElementById("website").value})});
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({survey:SURVEY,name:st.name||"",contact:st.contact||"",background:st.bg||"",overall:st.overall||"",answers,hp_extra:document.getElementById("hp_extra").value,cid:st.cid})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&d.ok){st.submitted=new Date().toISOString();save();sub.textContent="Submitted ✓ (send an update)";status.textContent="Thank you: "+n+" of 8 received. Change anything and press again to send an update.";showTally();}
+    if(r.ok&&d.ok){st.submitted=new Date().toISOString();save();sub.textContent="Submitted ✓ (send an update)";status.textContent="Thank you: "+n+" of 8 received. Change anything and press again: your update replaces these answers.";showTally(true);}
     else{status.textContent="That didn't go through ("+(d.error||r.status)+"). Please use Or send by email instead.";}
   }catch(e){status.textContent="That didn't go through (no connection). Please use Or send by email instead.";}
   sub.disabled=false;
