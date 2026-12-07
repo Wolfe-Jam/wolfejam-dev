@@ -222,6 +222,87 @@
 
         <!-- New week: copy this section to the top, Friday to Thursday. -->
         <!-- Cloudflare rewrites name@version as an email: keep the @ in its own <span>@</span>. -->
+        <section class="week" id="2026-12-06">
+            <h2><a href="#2026-12-06">Dec 6, 2026</a></h2>
+            <p class="range">Mon Nov 16 – Sun Dec 6 (three weeks)</p>
+
+            <h3>Released</h3>
+            <ul>
+                <li>
+                    <strong>mcp-better v0.9.1</strong>
+                    <span class="sub">A working MCP server in Rust for MCP 2026-07-28: rmcp, stdio and HTTP, the official conformance suite in CI.</span>
+                    <span class="sub">New: tools say what they do (0.7.0): a tool with no annotations gets the spec's defaults, so it may write, may destroy and reaches the outside world, whatever its description says. A confirmation holds only for what the user confirmed, and only for a while (0.8.0). <code>mcp-better plugin</code> turns an MCP Registry entry into an Agent Plugins folder, and <code>--check</code> says when the registry has moved on (0.9.0).</span>
+                    <span class="sub">The hiccup: independent reviews of 0.9.0's plugin command, run over tens of thousands of live registry entries, found where the commands it wrote fell short: some started a different package from the one the registry lists, some carried a credential, and Docker ones didn't pass on the values the user must set. 0.9.1 fixes all three. The lesson: a plugin is only as good as the command it writes.</span>
+                    <span class="sub"><code>cargo install mcp-better</code> · <a href="https://faf.one/blog/mcp-better-plugin-from-the-registry">post</a> · <a href="https://github.com/Wolfe-Jam/mcp-better/releases/tag/v0.9.1">notes</a></span>
+                </li>
+                <li>
+                    <strong>rust-mcp-preflight v0.2.5</strong>
+                    <span class="sub">Checks an MCP Registry listing before you publish: the crates.io README line, server.json's publish rules, the server name and its namespace login.</span>
+                    <span class="sub">New: back in step with the registry's <code>main</code>: the size limits every publish checks first (server.json over 128 KiB, any one string over 4 KiB), and the namespace domains it refuses (0.2.5). A dependency security fix, <code>url</code> 2.5.9 (0.2.4).</span>
+                    <span class="sub"><code>cargo install rust-mcp-preflight</code> · <a href="/blog/rust-mcp-preflight">post</a> · <a href="https://github.com/Wolfe-Jam/rust-mcp-preflight/releases/tag/v0.2.5">notes</a></span>
+                </li>
+                <li>
+                    <strong>mcp-context-card v1.10.3</strong>
+                    <span class="sub">Makes a project's context (AGENTS.md), memory and identity discoverable to any MCP client, through the Server Card <code>_meta</code> block and ai-catalog.json.</span>
+                    <span class="sub">New: follows AI Catalog v0.9.0, the v1.0 release candidate, so generated catalog ids change (1.10.0). A served card uses only a host you vouch for (1.10.2). An argument it doesn't read now gets a warning instead of silence: <code>cards</code> for <code>card</code> used to start the server as if nothing were wrong (1.10.3).</span>
+                    <span class="sub"><code>npx mcp-context-card card</code> · <a href="/blog/mcp-context-card">post</a> · <a href="https://github.com/Wolfe-Jam/mcp-context-card/releases/tag/v1.10.3">notes</a></span>
+                </li>
+                <li>
+                    <strong>mcp-server-card-check v0.7.3</strong>
+                    <span class="sub">Checks an MCP server's Server Card (SEP-2127) and AI Catalog discovery against the spec, rule by rule. Read-only.</span>
+                    <span class="sub">New: follows AI Catalog v0.9, which changed the <code>urn:air</code> id form (0.6.0). v0.9 defines no way to change an id once published, so <code>migrate</code> re-issues a publisher's ids (0.7.0). A rate limit (HTTP 429) is retried once and no longer counts as a failure (0.7.3).</span>
+                    <span class="sub"><code>npx mcp-server-card-check<span>@</span>0.7.3 &lt;mcp-url&gt;</code> · <a href="https://servercard.wolfejam.dev">in the browser</a> · <a href="https://github.com/Wolfe-Jam/mcp-server-card-check/releases/tag/v0.7.3">notes</a></span>
+                </li>
+                <li>
+                    <strong>AAIF Stack Map: "Which flow is mine?" and Lesson 1</strong>
+                    <span class="sub">The map of the ten AAIF projects now asks one question, "What are you working on?", and lights that flow's path. Lesson 1, a coding agent at work, turns the first flow into five steps to run in an empty folder. CI runs every step on every pull request and weekly.</span>
+                    <span class="sub"><a href="https://wolfe-jam.github.io/aaif-stack-map/">map</a> · <a href="https://github.com/Wolfe-Jam/aaif-stack-map">repo</a></span>
+                </li>
+            </ul>
+
+            <h3>Written</h3>
+            <ul>
+                <li>
+                    <strong>A confirmation with no session</strong>
+                    <span class="sub">Sealed <code>requestState</code> in MCP multi round-trip requests. Nov 27.</span>
+                    <span class="sub"><a href="/blog/stateless-confirmation">Read it</a></span>
+                </li>
+                <li>
+                    <strong>Run the official MCP conformance suite against your server, in CI</strong>
+                    <span class="sub">A tutorial, with mcp-better as the example server. Nov 30.</span>
+                    <span class="sub"><a href="/blog/mcp-conformance-suite-in-ci">Read it</a></span>
+                </li>
+                <li>
+                    <strong>mcp-context-card 1.10</strong>
+                    <span class="sub">AGENTS.md, memory and identity over MCP. Nov 28.</span>
+                    <span class="sub"><a href="/blog/mcp-context-card">Read it</a></span>
+                </li>
+                <li>
+                    <strong>Help check 8 AI coding-task prompts</strong>
+                    <span class="sub">A call for readers: is each prompt fair? About 10–15 minutes. Dec 4.</span>
+                    <span class="sub"><a href="/prompt-check">Take part</a> · <a href="https://dev.to/wolfejam/help-check-8-ai-coding-task-prompts-10-15-minutes-1nmb">on dev.to</a></span>
+                </li>
+            </ul>
+
+            <h3>Contributed</h3>
+            <ul>
+                <li>
+                    <strong>goose #12945: .goosehints in line with the repo and AGENTS.md</strong>
+                    <span class="sub">A docs fix. Merged Nov 17.</span>
+                    <span class="sub"><a href="https://github.com/aaif-goose/goose/pull/12945">Read it</a></span>
+                </li>
+                <li>
+                    <strong>goose #13676: failed scheduled runs reported as failed</strong>
+                    <span class="sub">A verification for the maintainers: five cases, before and after the fix.</span>
+                    <span class="sub"><a href="https://github.com/aaif-goose/goose/pull/13676#issuecomment-7198733108">Read it</a></span>
+                </li>
+                <li>
+                    <strong>AAIF Ambassador: 12 submissions in three weeks</strong>
+                    <span class="sub">Eleven scored, 210 points; the goose #13676 verification waits for the fix to merge. Over the whole program: 1,110 points from 60 contributions.</span>
+                </li>
+            </ul>
+        </section>
+
         <section class="week" id="2026-11-15">
             <h2><a href="#2026-11-15">Nov 15, 2026</a></h2>
             <p class="range">Fri Nov 6 – Sun Nov 15</p>
