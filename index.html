@@ -1112,7 +1112,10 @@
                 <input type="text" name="name" placeholder="Your Name" required>
                 <input type="email" name="email" placeholder="Your Email" required>
                 <textarea name="message" placeholder="Quick message (one-liner is fine)" required></textarea>
+                <!-- Honeypot: people never see or fill this; bots do. -->
+                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
                 <button type="submit">Send Message</button>
+                <p class="form-status" role="status" aria-live="polite" style="margin:12px 0 0;min-height:1.2em"></p>
             </form>
         </div>
     </div>
@@ -1179,31 +1182,43 @@
         document.querySelectorAll('.offer-cta').forEach((btn) => {
             btn.addEventListener('click', () => {
                 contactForm.querySelector('textarea[name="message"]').value = `The Worth-It Service: ${btn.dataset.offer}. My server: `;
+                contactForm.dataset.offer = `Worth-It: ${btn.dataset.offer}`;
                 modal.classList.add('active');
             });
         });
 
-        contactForm.addEventListener('submit', (e) => {
+        // Send the enquiry for real (12-11): before, this only opened a mailto: draft, so nothing
+        // arrived unless the visitor's mail app sent it. faf.one/api/enquiry emails it (plain text)
+        // to james@wolfejames.com, bcc team@faf.one. If that fails, fall back to the mail draft.
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-
             const formData = new FormData(contactForm);
             const name = formData.get('name');
             const email = formData.get('email');
             const message = formData.get('message');
-
-            // Create mailto link with form data
-            const subject = encodeURIComponent(`Message from ${name}`);
-            const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-            const mailtoLink = `mailto:james@wolfejames.com?subject=${subject}&body=${body}`;
-
-            // Open email client
-            window.location.href = mailtoLink;
-
-            // Close modal after short delay
-            setTimeout(() => {
-                modal.classList.remove('active');
+            const status = contactForm.querySelector('.form-status');
+            const button = contactForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            status.textContent = 'Sending…';
+            try {
+                const res = await fetch('https://faf.one/api/enquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message, offer: contactForm.dataset.offer || '', website: formData.get('website') || '' })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                status.textContent = "Got it, thanks. I'll reply within a day.";
                 contactForm.reset();
-            }, 500);
+                delete contactForm.dataset.offer;
+                setTimeout(() => { modal.classList.remove('active'); status.textContent = ''; }, 2500);
+            } catch (err) {
+                const subject = encodeURIComponent(`Message from ${name}`);
+                const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+                status.textContent = 'Could not send from here. Opening your email app instead…';
+                window.location.href = `mailto:james@wolfejames.com?subject=${subject}&body=${body}`;
+            } finally {
+                button.disabled = false;
+            }
         });
     </script>
 </body>
