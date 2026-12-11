@@ -1113,7 +1113,7 @@
                 <input type="email" name="email" placeholder="Your Email" required>
                 <textarea name="message" placeholder="Quick message (one-liner is fine)" required></textarea>
                 <!-- Honeypot: people never see or fill this; bots do. -->
-                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+                <input type="text" name="zz_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
                 <button type="submit">Send Message</button>
                 <p class="form-status" role="status" aria-live="polite" style="margin:12px 0 0;min-height:1.2em"></p>
             </form>
@@ -1163,6 +1163,8 @@
         const contactForm = document.getElementById('contactForm');
 
         openModalBtn.addEventListener('click', () => {
+            delete contactForm.dataset.offer;
+            contactForm.querySelector('.form-status').textContent = '';
             modal.classList.add('active');
         });
 
@@ -1183,6 +1185,7 @@
             btn.addEventListener('click', () => {
                 contactForm.querySelector('textarea[name="message"]').value = `The Worth-It Service: ${btn.dataset.offer}. My server: `;
                 contactForm.dataset.offer = `Worth-It: ${btn.dataset.offer}`;
+                contactForm.querySelector('.form-status').textContent = '';
                 modal.classList.add('active');
             });
         });
@@ -1200,12 +1203,19 @@
             const button = contactForm.querySelector('button[type="submit"]');
             button.disabled = true;
             status.textContent = 'Sending…';
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 8000);
             try {
                 const res = await fetch('https://faf.one/api/enquiry', {
+                    signal: ctl.signal,
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, message, offer: contactForm.dataset.offer || '', website: formData.get('website') || '' })
+                    body: JSON.stringify({ name, email, message, offer: contactForm.dataset.offer || '', zz_hp: formData.get('zz_hp') || '' })
                 });
+                if (res.status === 400) {
+                    status.textContent = 'Please check your name, email address and message.';
+                    return;
+                }
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 status.textContent = "Got it, thanks. I'll reply within a day.";
                 contactForm.reset();
@@ -1214,9 +1224,12 @@
             } catch (err) {
                 const subject = encodeURIComponent(`Message from ${name}`);
                 const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-                status.textContent = 'Could not send from here. Opening your email app instead…';
-                window.location.href = `mailto:james@wolfejames.com?subject=${subject}&body=${body}`;
+                const href = `mailto:james@wolfejames.com?subject=${subject}&body=${body}`;
+                // A link the visitor can click, in case the browser will not open the mail app by itself.
+                status.innerHTML = 'Could not send from here. Please email <a href="' + href + '">james@wolfejames.com</a>.';
+                window.location.href = href;
             } finally {
+                clearTimeout(timer);
                 button.disabled = false;
             }
         });
