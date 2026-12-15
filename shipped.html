@@ -222,6 +222,41 @@
 
         <!-- New week: copy this section to the top, Friday to Thursday. -->
         <!-- Cloudflare rewrites name@version as an email: keep the @ in its own <span>@</span>. -->
+        <section class="week" id="2026-12-13">
+            <h2><a href="#2026-12-13">Dec 13, 2026</a></h2>
+            <p class="range">Mon Dec 7 – Sun Dec 13</p>
+
+            <h3>Released</h3>
+            <ul>
+                <li>
+                    <strong>skills-over-mcp v0.1.1</strong>
+                    <span class="sub">A community server for the MCP Skills extension (SEP-2640): serve any folder of Agent Skills over MCP.</span>
+                    <span class="sub">New: the first release (0.1.0). <code>npx skills-over-mcp &lt;folder&gt;</code> serves a folder, or <code>--examples</code> the seven bundled skills, over stdio, on MCP 2026-07-28 and 2025-era hosts. Built on the official TypeScript SDK's Skills extension: <code>skills/list</code>, <code>skills/get</code>, <code>resources/read</code>. In 0.1.1, <code>--</code> ends the options, so a folder whose name starts with <code>-</code> can be served, and releases publish from GitHub Actions through npm Trusted Publishing, with provenance.</span>
+                    <span class="sub"><code>npx skills-over-mcp &lt;folder&gt;</code> · <a href="https://github.com/Wolfe-Jam/skills-over-mcp">repo</a> · <a href="https://github.com/Wolfe-Jam/skills-over-mcp/releases/tag/v0.1.1">notes</a></span>
+                </li>
+                <li>
+                    <strong>rust-mcp-preflight v0.3.0</strong>
+                    <span class="sub">Checks an MCP Registry listing before you publish: the crates.io README line, server.json's publish rules, the server name and its namespace login.</span>
+                    <span class="sub">New: back in step with the registry's <code>main</code>. websiteUrl is checked the way the registry checks it, with a port of the parts of Go's <code>url.Parse</code> it relies on: compared with Go's own parser on 141,928 URLs, the same verdict on every one. A server now needs a package, a remote or a websiteUrl, as the registry requires. <code>mcp-publisher init</code> placeholder text warns instead of failing, except in a package identifier. A <code>$schema</code> version the registry doesn't ship now fails. Dependency security fixes: <code>serde_json</code> 1.0.157.</span>
+                    <span class="sub"><code>cargo install rust-mcp-preflight</code> · <a href="/blog/rust-mcp-preflight">post</a> · <a href="https://github.com/Wolfe-Jam/rust-mcp-preflight/releases/tag/v0.3.0">notes</a></span>
+                </li>
+            </ul>
+
+            <h3>Contributed</h3>
+            <ul>
+                <li>
+                    <strong>Principal Ambassador, Agentic AI Foundation</strong>
+                    <span class="sub">Named a Principal Ambassador (Level 7) on Dec 7. Unexpected, and an honour. More to learn, and more to give back to the foundation.</span>
+                    <span class="sub"><a href="https://faf.one/blog/aaif-principal-ambassador">Read it</a></span>
+                </li>
+                <li>
+                    <strong>AAIF Ambassador: rust-mcp-preflight 0.2.5 submitted</strong>
+                    <span class="sub">The MCP Registry's newest publish checks, in a preflight. The reviewer proposed 25 points; staff have yet to merge the scorecard.</span>
+                    <span class="sub"><a href="https://github.com/aaif/ambassadors/issues/1967">Read it</a></span>
+                </li>
+            </ul>
+        </section>
+
         <section class="week" id="2026-12-06">
             <h2><a href="#2026-12-06">Dec 6, 2026</a></h2>
             <p class="range">Mon Nov 16 – Sun Dec 6 (three weeks)</p>
