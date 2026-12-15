@@ -1086,6 +1086,47 @@
             </div>
         </section>
 
+        <section class="worth-it" id="content">
+            <div class="container">
+                <h2>Content, on Demand</h2>
+                <p class="lede">Tutorials, explainers and docs for your project.<br>Written by someone who builds with it, and tested before you get it.</p>
+
+                <div class="offers">
+                    <div class="project-card">
+                        <h3>Tutorial</h3>
+                        <div class="offer-price">$1,200 <small>each</small></div>
+                        <p>A build-along for your project: step by step, every step run end to end before you get it.</p>
+                        <button class="project-link offer-cta" data-service="Content" data-offer="Tutorial">Ask about a tutorial →</button>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Explainer</h3>
+                        <div class="offer-price">$800 <small>each</small></div>
+                        <p>What your project does and why it matters, written so a newcomer gets it.</p>
+                        <button class="project-link offer-cta" data-service="Content" data-offer="Explainer">Ask about an explainer →</button>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Docs Fix</h3>
+                        <div class="offer-price">$400 <small>fixed</small></div>
+                        <p>Your README, AGENTS.md or quick-start, made clear, correct and runnable.</p>
+                        <button class="project-link offer-cta" data-service="Content" data-offer="Docs Fix">Ask about a docs fix →</button>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Regular Features</h3>
+                        <div class="offer-price">$1,800 <small>/month for 2 pieces</small></div>
+                        <div class="offer-price">$3,200 <small>/month for 4 pieces</small></div>
+                        <p>New pieces every month, on a 3-month minimum.</p>
+                        <button class="project-link offer-cta" data-service="Content" data-offer="Regular Features">Talk about a plan →</button>
+                    </div>
+                </div>
+
+                <p class="close">Every piece: two rounds of edits, delivery in about two weeks, and yours to publish, with me credited as author.</p>
+                <p class="close">We agree the scope by email, then I send an invoice.</p>
+            </div>
+        </section>
+
         <section class="contact">
             <div class="container">
                 <h2>Contact & Credentials</h2>
@@ -1180,11 +1221,14 @@
         });
 
         // Handle form submission
-        // The Worth-It Service: each paid offer opens the contact form, pre-filled.
+        // The Worth-It Service and Content, on Demand: each paid offer opens the contact form, pre-filled.
         document.querySelectorAll('.offer-cta').forEach((btn) => {
             btn.addEventListener('click', () => {
-                contactForm.querySelector('textarea[name="message"]').value = `The Worth-It Service: ${btn.dataset.offer}. My server: `;
-                contactForm.dataset.offer = `Worth-It: ${btn.dataset.offer}`;
+                const content = btn.dataset.service === 'Content';
+                contactForm.querySelector('textarea[name="message"]').value = content
+                    ? `Content, on Demand: ${btn.dataset.offer}. My project: `
+                    : `The Worth-It Service: ${btn.dataset.offer}. My server: `;
+                contactForm.dataset.offer = `${content ? 'Content' : 'Worth-It'}: ${btn.dataset.offer}`;
                 contactForm.querySelector('.form-status').textContent = '';
                 modal.classList.add('active');
             });
