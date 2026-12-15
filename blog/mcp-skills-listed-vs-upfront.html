@@ -6,13 +6,13 @@
     <title>Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <meta name="description" content="241 runs with grok, Opus and GPT through a goose build that fetches MCP skills: listed skills were fetched and used about as reliably as upfront ones, the fetch was cheap, and a list of ~100 skills cost more on every call. Raw data in a public gist.">
+    <meta name="description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
     <meta name="author" content="James | wolfejam">
     <link rel="canonical" href="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
     <meta property="og:title" content="Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES">
-    <meta property="og:description" content="241 runs with grok, Opus and GPT through a goose build that fetches MCP skills: listed skills were fetched and used about as reliably as upfront ones, the fetch was cheap, and a list of ~100 skills cost more on every call. Raw data in a public gist.">
+    <meta property="og:description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
     <meta property="og:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
     <meta name="twitter:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -252,6 +252,9 @@
         table.t { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92rem; }
         table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
         table.t th { color: var(--text-secondary); font-weight: 600; }
+        .tw { overflow-x: auto; margin: 16px 0; }
+        .tw table.t { margin: 0; }
+        table.t td.nw { white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -301,18 +304,18 @@
             </ul>
             <h2>Results</h2>
             <p>Listed: fetched / exact format. Upfront: exact format.</p>
-            <table class="t"><thead><tr><th>Model</th><th>Condition</th><th>Ask</th><th>Listed</th><th>Upfront</th></tr></thead><tbody>
-                <tr><td>grok</td><td>~100 installed</td><td>explicit</td><td>20/20 · 20/20</td><td>20/20</td></tr>
-                <tr><td>grok</td><td>~100 installed</td><td>indirect</td><td>14/14 · 14/14</td><td>15/15</td></tr>
-                <tr><td>grok</td><td>+15 distractors</td><td>explicit</td><td>14/14 · 14/14</td><td>15/15</td></tr>
-                <tr><td>grok</td><td>clean</td><td>indirect</td><td>10/10 · 10/10</td><td>10/10</td></tr>
-                <tr><td>Opus</td><td>~100 installed</td><td>indirect</td><td>10/10 · 10/10</td><td>10/10</td></tr>
-                <tr><td>Opus</td><td>+15 distractors</td><td>explicit</td><td>10/10 · 10/10</td><td>10/10</td></tr>
-                <tr><td>Opus</td><td>clean</td><td>indirect</td><td>10/10 · 10/10</td><td>10/10</td></tr>
-                <tr><td>GPT</td><td>~100 installed</td><td>indirect</td><td>7/9 · 7/9</td><td>10/10</td></tr>
-                <tr><td>GPT</td><td>+15 distractors</td><td>explicit</td><td>8/9 · 8/9</td><td>10/10</td></tr>
-                <tr><td>GPT</td><td>clean</td><td>indirect</td><td>9/10 · 9/10</td><td>10/10</td></tr>
-            </tbody></table>
+            <div class="tw"><table class="t"><thead><tr><th>Model</th><th>Condition</th><th>Ask</th><th>Listed</th><th>Upfront</th></tr></thead><tbody>
+                <tr><td>grok</td><td>~100 installed</td><td>explicit</td><td class="nw">20/20 · 20/20</td><td>20/20</td></tr>
+                <tr><td>grok</td><td>~100 installed</td><td>indirect</td><td class="nw">14/14 · 14/14</td><td>15/15</td></tr>
+                <tr><td>grok</td><td>+15 distractors</td><td>explicit</td><td class="nw">14/14 · 14/14</td><td>15/15</td></tr>
+                <tr><td>grok</td><td>clean</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>~100 installed</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>+15 distractors</td><td>explicit</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>clean</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>~100 installed</td><td>indirect</td><td class="nw">7/9 · 7/9</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>+15 distractors</td><td>explicit</td><td class="nw">8/9 · 8/9</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>clean</td><td>indirect</td><td class="nw">9/10 · 9/10</td><td>10/10</td></tr>
+            </tbody></table></div>
             <p>The explicit ask began "Write the release notes for version 2.4.0 of our CLI". The indirect one began "We're shipping 2.4.0 of our CLI today. Can you write up what's in it for the team?" Every distractor run used the explicit ask.</p>
             <ul>
                 <li><strong>Every fetch produced the format, and no model fetched a distractor.</strong> Exact format means all four checks pass, scored on the release-notes block itself. Text before or after the block doesn't fail it. That choice matters for Opus. In 33 of its 60 runs it wrote something outside the block: a lead-in before the header, a note after it, or both. A check on the whole answer would fail those 33. The block itself was right in all of them.</li>
@@ -322,11 +325,11 @@
             </ul>
             <h2>What it cost, in tokens</h2>
             <p>In one-task sessions, the listed arm usually made two model calls (fetch, then answer) where upfront made one. Each call re-sends the conversation. Median total tokens per run (the ~100 installed columns are the indirect ask, like the clean ones; grok's explicit ask came out almost the same, at 22.7K and 11.4K):</p>
-            <table class="t"><thead><tr><th>Model</th><th>Clean, listed</th><th>Clean, upfront</th><th>~100 installed, listed</th><th>~100 installed, upfront</th></tr></thead><tbody>
+            <div class="tw"><table class="t"><thead><tr><th>Model</th><th>Clean, listed</th><th>Clean, upfront</th><th>~100 installed, listed</th><th>~100 installed, upfront</th></tr></thead><tbody>
                 <tr><td>grok</td><td>5.0K</td><td>2.7K</td><td>22.8K</td><td>11.5K</td></tr>
                 <tr><td>Opus</td><td>4.1K</td><td>1.9K</td><td>32.7K</td><td>16.2K</td></tr>
                 <tr><td>GPT</td><td>1.9K</td><td>0.8K</td><td>20.1K</td><td>9.9K</td></tr>
-            </tbody></table>
+            </tbody></table></div>
             <p>The extra fetch cost 1.1K to 2.3K tokens. The list of ~100 installed skills cost 8.8K to 14.3K tokens on every model call, used or not. Those entries aren't short: goose's list on this Mac today runs to about 40,000 characters, around 400 per skill, so a list of terser descriptions would cost less.</p>
             <p>One median needs a note. In GPT's ~100 installed listed cell, 5 runs cost about 20.1K and 4 cost about 31.5K: those 4 are the runs that loaded <code>internal-comms</code> (two as well as ours, two instead of it), which took an extra call. The median, 20.1K, falls on the cheaper group.</p>
             <p>In dollars the gap is smaller, because most of the input on a second call is cached. goose's own cost estimate puts listed above upfront by about 8% for GPT, 29% for grok and 58% for Opus (medians, ~100 installed, indirect ask).</p>
@@ -342,12 +345,12 @@
                 <li>more than 9 to 20 runs per arm.</li>
             </ul>
             <h2>Which hosts fetched MCP skills (December 12–14, 2026)</h2>
-            <table class="t"><thead><tr><th>Host</th><th>Fetched skills from our server?</th><th>What the wire showed</th></tr></thead><tbody>
+            <div class="tw"><table class="t"><thead><tr><th>Host</th><th>Fetched skills from our server?</th><th>What the wire showed</th></tr></thead><tbody>
                 <tr><td>Claude Code 2.1.337</td><td>No</td><td><code>server/discover</code>, <code>resources/list</code> and <code>subscriptions/listen</code> on protocol version 2026-07-28; no <code>skills/list</code>. Client code for <code>skills/list</code> is in the binary but didn't run for our server</td></tr>
                 <tr><td>goose 1.63.0 (release)</td><td>No</td><td><code>server/discover</code> and <code>tools/list</code> only</td></tr>
                 <tr><td>Antigravity CLI (agy) 1.5.30</td><td>No</td><td><code>server/discover</code> on protocol version 2026-07-28, declaring elicitation and roots but not the Skills extension; no <code>skills/list</code></td></tr>
                 <tr><td>goose built from #13645's head commit</td><td>Yes, over stdio</td><td><code>skills/list</code>, then <code>skills/get</code> and <code>resources/read</code> when the model loaded it</td></tr>
-            </tbody></table>
+            </tbody></table></div>
             <p>So of the hosts we tried, the listed-skill path ran only in that PR build. Our numbers say how it behaves once a host ships it, not that hosts do. Hosts move fast, so check yours with the same <code>tee</code>.</p>
             <p>Data: <a href="https://gist.github.com/Wolfe-Jam/fb5475484ed6cbe953a239456fd73bf9">the gist</a>. It has the skill, the tasks, the scripts and scorers, a CSV with one row per run, the JSON-RPC wire log of every run that had a server (what the host sent it), and each run's final answer. Local paths are trimmed.</p>
         </article>
