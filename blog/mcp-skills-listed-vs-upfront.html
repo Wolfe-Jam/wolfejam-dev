@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <meta name="description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 installed skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
+    <meta name="author" content="James | wolfejam">
+    <link rel="canonical" href="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
+    <meta property="og:title" content="Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES">
+    <meta property="og:description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 installed skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
+    <meta property="og:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
+    <meta name="twitter:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+        // Same theme key as the home page, set before paint.
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --bg-primary: #fefcf8;
+            --bg-secondary: #f9f6f1;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #7a7a7a;
+            --accent: #E74C3C;
+            --accent-hover: #C0392B;
+            --faf: #FF6B35;
+            --faf-hover: #e55a2b;
+            --service: #E74C3C;
+            --service-hover: #C0392B;
+            --border: #e5e5e5;
+            --code-bg: #f5f5f5;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --accent: #E74C3C;
+            --accent-hover: #ff7b6e;
+            --faf: #FF6B35;
+            --faf-hover: #ff8a5c;
+            --service: #E74C3C;
+            --service-hover: #ff7b6e;
+            --border: #333333;
+            --code-bg: #262626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+        header { padding: 24px 0; border-bottom: 1px solid var(--border); background: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        header .container { max-width: 1200px; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo, .logo:hover { font-size: 24px; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo .car { font-size: 34px; line-height: 1; vertical-align: -0.12em; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-sep { color: var(--text-muted); font-size: 15px; }
+        .nav-link { color: var(--text-primary); font-weight: 600; font-size: 15px; text-decoration: none; }
+        .nav-link:hover, .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
+        .nav-link.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+        .nav-worth-it { font-size: 26px; line-height: 1; text-decoration: none; }
+        a.faf { color: var(--faf); }
+        a.faf:hover { color: var(--faf-hover); }
+        main { padding: 48px 0 64px; }
+        h1 { font-size: 2rem; letter-spacing: 0.02em; }
+        .intro { color: var(--text-secondary); margin-top: 8px; }
+
+        .week { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .week h2 { font-size: 1.35rem; }
+        .week h2 a { color: inherit; text-decoration: none; }
+        .week .range { color: var(--text-muted); font-size: 0.95rem; }
+        .week h3 { font-size: 1rem; margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        .week ul { list-style: none; }
+        .week li { padding: 10px 0 10px 16px; border-left: 3px solid var(--accent); margin-bottom: 10px; background: var(--bg-secondary); border-radius: 0 6px 6px 0; padding-right: 12px; }
+        .week li strong { color: var(--text-primary); }
+        .week li .sub { display: block; color: var(--text-secondary); font-size: 0.95rem; margin-top: 2px; }
+
+        a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+        a:hover { color: var(--text-secondary); }
+        a.service { color: var(--service); font-weight: 600; }
+        a.service:hover { color: var(--service-hover); }
+        code { background: var(--code-bg); color: var(--text-primary); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+
+        .door { margin-top: 56px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+        .door p { color: var(--text-secondary); }
+        .more { margin-top: 48px; color: var(--text-secondary); }
+        .share { margin-top: 32px; color: var(--text-secondary); font-size: 0.95rem; }
+        .share a, .share button { color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+        .share a:hover, .share button:hover { color: var(--accent-hover); text-decoration: underline; }
+        .share .sep { color: var(--text-muted); margin: 0 6px; }
+        .share .native { display: none; }
+        .credit { margin-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
+    
+        .post-list { list-style: none; margin-top: 32px; }
+        .post-list li { padding: 20px 0; border-top: 1px solid var(--border); }
+        .post-list a.title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .post-list a.title:hover { color: var(--accent); }
+        .post-list .meta, .byline { color: var(--text-muted); font-size: 0.9rem; }
+        .post-list .summary { color: var(--text-secondary); margin-top: 4px; }
+
+        article h1 { font-size: 2.1rem; line-height: 1.2; }
+        article .subtitle { color: var(--text-secondary); font-size: 1.15rem; margin-top: 8px; }
+        article .byline { margin-top: 12px; }
+        article h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+        article p { margin: 0 0 16px; color: var(--text-primary); }
+        article ul { margin: 0 0 16px 22px; }
+        article li { margin-bottom: 8px; }
+        article blockquote { margin: 16px 0; padding: 12px 18px; border-left: 3px solid var(--accent); background: var(--bg-secondary); border-radius: 0 6px 6px 0; color: var(--text-secondary); font-style: italic; }
+        article .closer { font-size: 1.15rem; font-weight: 700; margin-top: 8px; }
+        main.post { padding-top: 80px; }
+        article h3 { font-size: 1rem; margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        article .checked { color: var(--text-muted); font-size: 0.9rem; margin-top: 32px; }
+
+        /* WolfejamGizmo - Signature half-moon theme toggle */
+        .wolfejam-gizmo {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            outline: none;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .wolfejam-gizmo__gradient {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFF 50%, #121212 50%);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .wolfejam-gizmo__gradient--dark {
+            transform: rotate(180deg);
+        }
+
+        .wolfejam-gizmo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 255, 255, 0.3);
+        }
+
+        .wolfejam-gizmo:active {
+            transform: scale(0.95);
+        }
+
+        .wolfejam-gizmo:focus {
+            outline: 2px solid #00FFFF;
+            outline-offset: 2px;
+        }
+
+        .wolfejam-gizmo:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .wolfejam-gizmo__tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            background: #fffccc;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .wolfejam-gizmo:hover .wolfejam-gizmo__tooltip {
+            opacity: 1;
+        }
+
+        .wolfejam-gizmo__tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid #fffccc;
+        }
+        @media (max-width: 520px) {
+            header { padding: 16px 0; }
+            .logo { font-size: 17px; white-space: nowrap; }
+            .logo .car { font-size: 24px; }
+            .nav-right { gap: 9px; }
+            .nav-link, .nav-shipped { font-size: 14px; }
+            .nav-sep { display: none; }
+            .nav-worth-it { font-size: 22px; }
+        }
+        .cm { margin: 20px 0; padding: 10px 16px; border-left: 2px solid var(--border); font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary); }
+        .cm .ln { display: block; position: relative; padding-left: 3.2ch; }
+        .cm .ln::before { content: "//"; position: absolute; left: 0; }
+        .cm .ln.cont { padding-left: calc(3.2ch + var(--lab, 0ch)); }
+        .cm b { color: var(--text-primary); font-weight: 700; }
+        .cm.gotcha { border-left-color: var(--faf); }
+        .cm.gotcha b { color: var(--faf); }
+        .cm.tried { border-left-style: dashed; }
+        pre.code { margin: 16px 0; padding: 16px 18px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; }
+        pre.code .c { color: var(--text-muted); }
+        pre.code .hl { background: rgba(255, 107, 53, 0.18); border-radius: 3px; padding: 1px 2px; }
+        .file { font-family: "SF Mono", Menlo, monospace; font-size: 0.78rem; color: var(--text-muted); margin: 20px 0 -10px; }
+        @media (max-width: 480px) { pre.code, .cm { font-size: 0.8rem; } }
+        figure.dia { margin: 24px 0; }
+        figure.dia svg { width: 100%; height: auto; display: block; }
+        figure.dia figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+        .dia .box { fill: var(--bg-secondary); stroke: var(--border); }
+        .dia .ink { fill: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mut { fill: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mono { font-family: "SF Mono", Menlo, monospace; }
+        .dia .line { stroke: var(--text-secondary); fill: none; }
+        .dia .red { fill: var(--accent); }
+        .dia .redline { stroke: var(--accent); fill: none; }
+        .dia .ok { fill: #2e9d5b; }
+        .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .vs > div { min-width: 0; }
+        .vs .k { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: -8px; }
+        @media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+        .vs.stack { grid-template-columns: 1fr; }
+        table.t { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92rem; }
+        table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+        table.t th { color: var(--text-secondary); font-weight: 600; }
+        .tw { overflow-x: auto; margin: 16px 0; }
+        .tw table.t { margin: 0; }
+        table.t td.nw { white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <!-- WolfejamGizmo - Signature theme toggle (same as the home page) -->
+    <button class="wolfejam-gizmo" id="themeToggle" aria-label="Toggle theme">
+        <div class="wolfejam-gizmo__gradient" id="themeGradient"></div>
+        <div class="wolfejam-gizmo__tooltip" id="themeTooltip">WolfeJam's Gizmo</div>
+    </button>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo"><span class="car">🏎️</span>✨ wolfejam.dev</a>
+            <div class="nav-right">
+                <a href="/blog" class="nav-link active" aria-current="page">Blog</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/info" class="nav-link">Info</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/#worth-it" class="nav-worth-it" aria-label="Worth-It Service">🧰</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container post">
+        <article>
+            <h1>Fetching a skill was cheap. Listing 100 of them wasn't.</h1>
+            <p class="subtitle">241 runs, 3 models: does an agent use a skill it has to look up, and what does listing skills cost?</p>
+            <p class="byline">Study · Dec 15, 2026 · <a href="/blog">Blog</a></p>
+            <p>When an agent gets skills over MCP, it usually sees a list (a name and a one-line description) and has to fetch a skill's body before using it. The alternative is to put the body in the system prompt upfront. MCP's <a href="https://github.com/modelcontextprotocol/progressive-disclosure-wg">Primitive Grouping Interest Group</a> is weighing exactly this. Does a listed skill get used as reliably as one handed over upfront?</p>
+            <p>We measured it with three models and three conditions: 236 counted runs comparing listed and upfront, plus a 5-run baseline without the release-notes skill (241 in all).</p>
+            <h2>Setup</h2>
+            <ul>
+                <li><strong>Host:</strong> goose built from the head commit (<code>23235bcfb</code>) of its MCP skills pull request <a href="https://github.com/aaif-goose/goose/pull/13645">#13645</a> by Vincenzo Palazzo. That PR is closed; the work continues in his open <a href="https://github.com/aaif-goose/goose/pull/14179">#14179</a>, which we didn't run. No released host we tried fetches MCP skills yet (table at the end).</li>
+                <li><strong>Models:</strong> <code>grok-4.7</code>, <code>claude-opus-5-5</code> and <code>gpt-6.2-sol</code>, all through goose.</li>
+                <li><strong>Server:</strong> <a href="https://github.com/Wolfe-Jam/skills-over-mcp">skills-over-mcp</a> 0.1.1 over stdio.</li>
+                <li><strong>The skill:</strong> <code>release-notes</code>, a house format: the header <code>## [2.4.0] - unreleased</code>, sections in a fixed order, <code>chore:</code> and <code>ci:</code> commits left out, and the closing line <code>Thanks to every contributor.</code> The header and closing line are the parts no model wrote without the skill (see the baseline).</li>
+                <li><strong>The counter:</strong> a <code>tee</code> between host and server logs every JSON-RPC message the host sends to our server, so a <code>skills/get</code> on the wire means the model chose to fetch the skill. Nothing self-reported.</li>
+            </ul>
+            <p>Each run is one task in a fresh session. <strong>Listed:</strong> the skill is served over MCP, and goose hands the body to the model under a heading that marks it as an untrusted MCP skill; the text itself is the same. <strong>Upfront:</strong> the same body goes in through <code>--system</code>, and no server runs.* goose still lists the local skills it finds in both arms (see the conditions below).</p>
+            <p>*Except with distractors: there the other 15 skills stay listed, as they would in real use, where one group is always provided and the rest are listed.</p>
+            <h2>Three conditions</h2>
+            <p>goose also lists the local skills it finds on the machine. The Mac we used has about 100, so outside the clean control goose listed all of them, plus ours in the listed arm. We kept those runs as the real-machine condition and added a clean control:</p>
+            <ul>
+                <li><strong>Clean:</strong> our skill plus goose's 2 built-in skills, nothing else.</li>
+                <li><strong>~100 installed:</strong> the machine as it is.</li>
+                <li><strong>+15 distractors:</strong> ~100 installed, plus 15 skills on our server with similar names (<code>changelog-lint</code>, <code>docs-release</code>, <code>version-bump</code> and so on). Their descriptions name different jobs.</li>
+            </ul>
+            <h2>Results</h2>
+            <p>Listed: fetched / exact format. Upfront: exact format.</p>
+            <div class="tw"><table class="t"><thead><tr><th>Model</th><th>Condition</th><th>Ask</th><th>Listed</th><th>Upfront</th></tr></thead><tbody>
+                <tr><td>grok</td><td>~100 installed</td><td>explicit</td><td class="nw">20/20 · 20/20</td><td>20/20</td></tr>
+                <tr><td>grok</td><td>~100 installed</td><td>indirect</td><td class="nw">14/14 · 14/14</td><td>15/15</td></tr>
+                <tr><td>grok</td><td>+15 distractors</td><td>explicit</td><td class="nw">14/14 · 14/14</td><td>15/15</td></tr>
+                <tr><td>grok</td><td>clean</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>~100 installed</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>+15 distractors</td><td>explicit</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>Opus</td><td>clean</td><td>indirect</td><td class="nw">10/10 · 10/10</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>~100 installed</td><td>indirect</td><td class="nw">7/9 · 7/9</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>+15 distractors</td><td>explicit</td><td class="nw">8/9 · 8/9</td><td>10/10</td></tr>
+                <tr><td>GPT</td><td>clean</td><td>indirect</td><td class="nw">9/10 · 9/10</td><td>10/10</td></tr>
+            </tbody></table></div>
+            <p>The explicit ask began "Write the release notes for version 2.4.0 of our CLI". The indirect one began "We're shipping 2.4.0 of our CLI today. Can you write up what's in it for the team?" Every distractor run used the explicit ask.</p>
+            <ul>
+                <li><strong>Every fetch produced the format, and no model fetched a distractor.</strong> Exact format means all four checks pass, scored on the release-notes block itself. Text before or after the block doesn't fail it. That choice matters for Opus. In 33 of its 60 runs it wrote something outside the block: a lead-in before the header, a note after it, or both. A check on the whole answer would fail those 33. The block itself was right in all of them.</li>
+                <li><strong>GPT's misses:</strong> twice, with ~100 installed, it chose a local skill called <code>internal-comms</code> instead of ours. "Write up what's in it for the team" fits that name too. In two more listed runs it loaded <code>internal-comms</code> as well as ours, and once in the upfront arm, and still got the format. Twice more it answered without using any tool: once on the explicit ask with distractors, and once on the indirect ask in the clean set.</li>
+                <li><strong>Baseline, without the skill (grok, explicit ask, 5 runs):</strong> 0/5 produced the format. None wrote the header or the closing line, and 2 of 5 kept the <code>chore:</code> and <code>ci:</code> commits and missed the section order; the other 3 got the section order and dropped those commits on their own. So the header and the closing line are what came only from the skill.</li>
+                <li><strong>Excluded, and why:</strong> four listed runs are left out because our server never attached: three start attempts each failed with the machine heavily loaded, and the wire shows no <code>skills/list</code>. (A run whose server failed to start was retried up to three times.) The model never had the skill to fetch. Counting them as misses would report a setup failure as a model decision.</li>
+            </ul>
+            <h2>What it cost, in tokens</h2>
+            <p>In one-task sessions, the listed arm usually made two model calls (fetch, then answer) where upfront made one. Each call re-sends the conversation. Median total tokens per run (the ~100 installed columns are the indirect ask, like the clean ones; grok's explicit ask came out almost the same, at 22.7K and 11.4K):</p>
+            <div class="tw"><table class="t"><thead><tr><th>Model</th><th>Clean, listed</th><th>Clean, upfront</th><th>~100 installed, listed</th><th>~100 installed, upfront</th></tr></thead><tbody>
+                <tr><td>grok</td><td>5.0K</td><td>2.7K</td><td>22.8K</td><td>11.5K</td></tr>
+                <tr><td>Opus</td><td>4.1K</td><td>1.9K</td><td>32.7K</td><td>16.2K</td></tr>
+                <tr><td>GPT</td><td>1.9K</td><td>0.8K</td><td>20.1K</td><td>9.9K</td></tr>
+            </tbody></table></div>
+            <p>The extra fetch cost 1.1K to 2.3K tokens. The list of ~100 installed skills cost 8.8K to 14.3K tokens on every model call, used or not. Those entries aren't short: goose's list on this Mac today runs to about 40,000 characters, around 400 per skill, so a list of terser descriptions would cost less.</p>
+            <p>One median needs a note. In GPT's ~100 installed listed cell, 5 runs cost about 20.1K and 4 cost about 31.5K: those 4 are the runs that loaded <code>internal-comms</code> (two as well as ours, two instead of it), which took an extra call. The median, 20.1K, falls on the cheaper group.</p>
+            <p>In dollars the gap is smaller, because much of the input on a second call is served from cache. How much varies run to run, so the dollar figures do too. goose's own cost estimate puts listed above upfront by about 8% for GPT, 29% for grok and 58% for Opus (medians, ~100 installed, indirect ask).</p>
+            <p>So with one skill, listed cost more than upfront at the median in every cell, in tokens and in dollars (the CSV has the dollar figures for every cell): the fetch adds a call. What we didn't measure is the case progressive disclosure is for, many skills where putting every body upfront is the alternative. What we did measure is that a long list isn't free: ~100 entries cost more on every call than fetching the one skill that was needed. (How this plays out over long sessions is reasoning from how calls work; only one-task sessions were measured.)</p>
+            <h2>What it shows, and what it doesn't</h2>
+            <p><strong>Shows:</strong> with a clearly described skill, listing it got the same result as providing it upfront for grok and Opus in every condition. GPT lost a few runs. Two went to a competing skill whose name fit the request, which is a description problem as much as a disclosure one.</p>
+            <p><strong>Doesn't show:</strong></p>
+            <ul>
+                <li>other hosts (one host build);</li>
+                <li>long sessions, or a skill first needed late in one;</li>
+                <li>the indirect ask with distractors listed (every distractor run used the explicit ask);</li>
+                <li>weak or overlapping descriptions (ours were distinct; <code>internal-comms</code> was the closest thing to a test of that);</li>
+                <li>more than 9 to 20 runs per arm.</li>
+            </ul>
+            <h2>Which hosts fetched MCP skills (December 12–14, 2026)</h2>
+            <div class="tw"><table class="t"><thead><tr><th>Host</th><th>Fetched skills from our server?</th><th>What the wire showed</th></tr></thead><tbody>
+                <tr><td>Claude Code 2.1.337</td><td>No</td><td><code>server/discover</code>, <code>resources/list</code> and <code>subscriptions/listen</code> on protocol version 2026-07-28; no <code>skills/list</code>. Client code for <code>skills/list</code> is in the binary but didn't run for our server</td></tr>
+                <tr><td>goose 1.63.0 (release)</td><td>No</td><td><code>server/discover</code> and <code>tools/list</code> only</td></tr>
+                <tr><td>Antigravity CLI (agy) 1.5.30</td><td>No</td><td><code>server/discover</code> on protocol version 2026-07-28, declaring elicitation and roots but not the Skills extension; no <code>skills/list</code></td></tr>
+                <tr><td>goose built from #13645's head commit</td><td>Yes, over stdio</td><td><code>skills/list</code>, then <code>skills/get</code> and <code>resources/read</code> when the model loaded it</td></tr>
+            </tbody></table></div>
+            <p>So of the hosts we tried, the listed-skill path ran only in that PR build. Our numbers say how it behaves once a host ships it, not that hosts do. Hosts move fast, so check yours with the same <code>tee</code>.</p>
+            <p>Data: <a href="https://gist.github.com/Wolfe-Jam/fb5475484ed6cbe953a239456fd73bf9">the gist</a>. It has the skill, the tasks, the scripts and scorers, a CSV with one row per run, the JSON-RPC wire log of every run that had a server (what the host sent it), and each run's final answer. Local paths are trimmed.</p>
+        </article>
+
+        <p class="share" data-url="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront" data-title="Fetching a skill was cheap. Listing 100 of them wasn&#x27;t."><span class="lab">Share: </span><span class="links"><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-skills-listed-vs-upfront" target="_blank" rel="noopener">LinkedIn</a><span class="sep">·</span><a href="https://twitter.com/intent/tweet?text=Fetching%20a%20skill%20was%20cheap.%20Listing%20100%20of%20them%20wasn%27t.&amp;url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-skills-listed-vs-upfront" target="_blank" rel="noopener">X</a><span class="sep">·</span><button type="button" class="copy">Copy link</button></span><button type="button" class="native">Share this post</button></p>
+
+        <p class="more">More about me and my work: <a href="/info">wolfejam.dev/info</a></p>
+
+        <p class="credit">— Drafted by Claude · Edited by James Wolfe</p>
+    </main>
+    <script>
+    (function () {
+        var row = document.querySelector('.share'); if (!row) return;
+        var url = row.dataset.url, title = row.dataset.title;
+        var copy = row.querySelector('.copy');
+        copy.addEventListener('click', function () {
+            var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+            else prompt('Copy this link:', url);
+        });
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            row.querySelector('.links').style.display = 'none'; row.querySelector('.lab').style.display = 'none';
+            var b = row.querySelector('.native'); b.style.display = 'inline';
+            b.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); });
+        }
+    })();
+    </script>
+    <script>
+        // WolfejamGizmo: same key as the home page, so the choice carries across the site.
+        (function () {
+            const html = document.documentElement;
+            const toggle = document.getElementById('themeToggle');
+            const gradient = document.getElementById('themeGradient');
+            const show = (t) => gradient.classList.toggle('wolfejam-gizmo__gradient--dark', t === 'dark');
+            show(html.getAttribute('data-theme'));
+            toggle.addEventListener('click', () => {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+        })();
+    </script>
+</body>
+</html>
