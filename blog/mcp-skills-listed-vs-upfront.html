@@ -6,13 +6,13 @@
     <title>Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <meta name="description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
+    <meta name="description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 installed skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
     <meta name="author" content="James | wolfejam">
     <link rel="canonical" href="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://wolfejam.dev/blog/mcp-skills-listed-vs-upfront">
     <meta property="og:title" content="Fetching a skill was cheap. Listing 100 of them wasn&#x27;t. — WOLFE ∞ JAMES">
-    <meta property="og:description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
+    <meta property="og:description" content="For grok and Opus, a listed MCP skill got the same result as one given upfront; GPT lost a few runs. Fetching it cost 1.1K–2.3K tokens; a list of ~100 installed skills cost 8.8K–14.3K tokens on every call. 241 runs, raw data in a public gist.">
     <meta property="og:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
     <meta name="twitter:image" content="https://wolfejam.dev/blog/og-mcp-skills-listed-vs-upfront.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -283,7 +283,7 @@
             <h1>Fetching a skill was cheap. Listing 100 of them wasn't.</h1>
             <p class="subtitle">241 runs, 3 models: does an agent use a skill it has to look up, and what does listing skills cost?</p>
             <p class="byline">Study · Dec 15, 2026 · <a href="/blog">Blog</a></p>
-            <p>When an agent gets skills over MCP, it usually sees a list (a name and a one-line description) and has to fetch a skill's body before using it. The alternative is to put the body in the system prompt upfront. MCP's <a href="https://github.com/modelcontextprotocol/progressive-disclosure-wg">progressive-disclosure working group</a> is weighing exactly this. Does a listed skill get used as reliably as one handed over upfront?</p>
+            <p>When an agent gets skills over MCP, it usually sees a list (a name and a one-line description) and has to fetch a skill's body before using it. The alternative is to put the body in the system prompt upfront. MCP's <a href="https://github.com/modelcontextprotocol/progressive-disclosure-wg">Primitive Grouping Interest Group</a> is weighing exactly this. Does a listed skill get used as reliably as one handed over upfront?</p>
             <p>We measured it with three models and three conditions: 236 counted runs comparing listed and upfront, plus a 5-run baseline without the release-notes skill (241 in all).</p>
             <h2>Setup</h2>
             <ul>
@@ -320,7 +320,7 @@
             <ul>
                 <li><strong>Every fetch produced the format, and no model fetched a distractor.</strong> Exact format means all four checks pass, scored on the release-notes block itself. Text before or after the block doesn't fail it. That choice matters for Opus. In 33 of its 60 runs it wrote something outside the block: a lead-in before the header, a note after it, or both. A check on the whole answer would fail those 33. The block itself was right in all of them.</li>
                 <li><strong>GPT's misses:</strong> twice, with ~100 installed, it chose a local skill called <code>internal-comms</code> instead of ours. "Write up what's in it for the team" fits that name too. In two more listed runs it loaded <code>internal-comms</code> as well as ours, and once in the upfront arm, and still got the format. Twice more it answered without using any tool: once on the explicit ask with distractors, and once on the indirect ask in the clean set.</li>
-                <li><strong>Baseline, without the skill (grok, explicit ask, 5 runs):</strong> 0/5 produced the format. None wrote the header or the closing line, and 2 of 5 kept the <code>chore:</code> and <code>ci:</code> commits; the other 3 got the section order and dropped those commits on their own. So the header and the closing line are what came only from the skill.</li>
+                <li><strong>Baseline, without the skill (grok, explicit ask, 5 runs):</strong> 0/5 produced the format. None wrote the header or the closing line, and 2 of 5 kept the <code>chore:</code> and <code>ci:</code> commits and missed the section order; the other 3 got the section order and dropped those commits on their own. So the header and the closing line are what came only from the skill.</li>
                 <li><strong>Excluded, and why:</strong> four listed runs are left out because our server never attached: three start attempts each failed with the machine heavily loaded, and the wire shows no <code>skills/list</code>. (A run whose server failed to start was retried up to three times.) The model never had the skill to fetch. Counting them as misses would report a setup failure as a model decision.</li>
             </ul>
             <h2>What it cost, in tokens</h2>
@@ -333,7 +333,7 @@
             <p>The extra fetch cost 1.1K to 2.3K tokens. The list of ~100 installed skills cost 8.8K to 14.3K tokens on every model call, used or not. Those entries aren't short: goose's list on this Mac today runs to about 40,000 characters, around 400 per skill, so a list of terser descriptions would cost less.</p>
             <p>One median needs a note. In GPT's ~100 installed listed cell, 5 runs cost about 20.1K and 4 cost about 31.5K: those 4 are the runs that loaded <code>internal-comms</code> (two as well as ours, two instead of it), which took an extra call. The median, 20.1K, falls on the cheaper group.</p>
             <p>In dollars the gap is smaller, because much of the input on a second call is served from cache. How much varies run to run, so the dollar figures do too. goose's own cost estimate puts listed above upfront by about 8% for GPT, 29% for grok and 58% for Opus (medians, ~100 installed, indirect ask).</p>
-            <p>So with one skill, listed cost more than upfront at the median in every cell, in tokens and in dollars: the fetch adds a call. What we didn't measure is the case progressive disclosure is for, many skills where putting every body upfront is the alternative. What we did measure is that a long list isn't free: ~100 one-line entries cost more on every call than fetching the one skill that was needed. (How this plays out over long sessions is reasoning from how calls work; only one-task sessions were measured.)</p>
+            <p>So with one skill, listed cost more than upfront at the median in every cell, in tokens and in dollars (the CSV has the dollar figures for every cell): the fetch adds a call. What we didn't measure is the case progressive disclosure is for, many skills where putting every body upfront is the alternative. What we did measure is that a long list isn't free: ~100 entries cost more on every call than fetching the one skill that was needed. (How this plays out over long sessions is reasoning from how calls work; only one-task sessions were measured.)</p>
             <h2>What it shows, and what it doesn't</h2>
             <p><strong>Shows:</strong> with a clearly described skill, listing it got the same result as providing it upfront for grok and Opus in every condition. GPT lost a few runs. Two went to a competing skill whose name fit the request, which is a description problem as much as a disclosure one.</p>
             <p><strong>Doesn't show:</strong></p>
