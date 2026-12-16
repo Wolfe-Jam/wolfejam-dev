@@ -283,7 +283,7 @@
             <h1>We like Rust MCP servers, so much in fact, we count them every week</h1>
             <p class="subtitle">Did you know, you can count them too?</p>
             <p class="byline">Guide · Dec 16, 2026 · <a href="/blog">Blog</a></p>
-            <p>The official <a href="https://registry.modelcontextprotocol.io">MCP Registry</a> lists servers with the packages that install them: <code>npm</code>, <code>pypi</code>, <code>nuget</code>, <code>oci</code>, <code>mcpb</code> and, since registry v1.8.0 on 13 July 2026, <code>cargo</code> for crates.io (<a href="https://github.com/modelcontextprotocol/registry/pull/1207">registry#1207</a>). <a href="https://wolfejam.dev/blog/rust-mcp-story">An MCP Story about Rust</a> tells how cargo got in. This post shows how to count what arrived since. The count needs nothing but the registry's public API and Python's standard library; the examples along the way use <code>curl</code> and <code>jq</code>.</p>
+            <p>The official <a href="https://registry.modelcontextprotocol.io">MCP Registry</a> lists servers with the packages that install them: <code>npm</code>, <code>pypi</code>, <code>nuget</code>, <code>oci</code>, <code>mcpb</code> and, since registry v1.8.0 on 13 July 2026, <code>cargo</code> for crates.io (<a href="https://github.com/modelcontextprotocol/registry/pull/1207">registry#1207</a>). <a href="/blog/rust-mcp-story">An MCP Story about Rust</a> tells how cargo got in. This post shows how to count what arrived since. The count needs nothing but the registry's public API and Python's standard library; the examples along the way use <code>curl</code> and <code>jq</code>.</p>
             <p>On 14 December 2026 the count was <strong>210</strong> active servers listing a cargo package, out of 90,915 active servers in the registry. The <a href="https://github.com/Wolfe-Jam/rust-mcp-census">Rust MCP Census</a> runs the same count every week. By the end of this post you can get today's number yourself.</p>
             <h2>What the registry gives you</h2>
             <p>Every server entry carries a <code>packages</code> list, and each package says which registry it lives on. Ask for one server and look:</p>
@@ -300,9 +300,9 @@
 }</pre>
             <p>Three fields do all the work:</p>
             <ul>
-                <li>**<code>registryType: cargo</code>** means the server installs from crates.io (<code>identifier</code> is the crate name).</li>
-                <li>**<code>status</code>** is <code>active</code>, <code>deprecated</code> or <code>deleted</code>, in the registry's own metadata. The list leaves deleted servers out unless you ask for them.</li>
-                <li>**<code>version=latest</code>** returns each server once, at its newest version, instead of every version it ever published.</li>
+                <li><strong><code>registryType: cargo</code></strong> means the server installs from crates.io (<code>identifier</code> is the crate name).</li>
+                <li><strong><code>status</code></strong> is <code>active</code>, <code>deprecated</code> or <code>deleted</code>, in the registry's own metadata. The list leaves deleted servers out unless you ask for them.</li>
+                <li><strong><code>version=latest</code></strong> returns each server once, at its newest version, instead of every version it ever published.</li>
             </ul>
             <h2>Count them</h2>
             <p>Ask the list endpoint for 100 servers a page (<code>limit=100</code>); it returns a <code>nextCursor</code> until the last page. Walk the pages, keep the active servers, and count the ones with a cargo package:</p>
