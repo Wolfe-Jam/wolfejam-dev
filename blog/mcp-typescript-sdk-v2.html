@@ -291,7 +291,7 @@
 cd where-server
 npm install
 npm test</pre>
-            <p>The gist has <a href="https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3/revisions">one revision per stage</a>: the v1 server, the server after steps 1 and 2, and the finished one. To follow along from the start, run <code>git checkout HEAD~2</code>, then <code>npm install</code> again.</p>
+            <p>The gist has <a href="https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3/revisions">one revision per stage</a>: the v1 server, the server after steps 1 and 2, and the finished one. To follow along from the start on your own branch, run <code>git switch -c follow main~2</code>, then <code>npm install</code> again.</p>
             <h2>The server we start with</h2>
             <p>It has two tools. <code>echo</code> repeats text. <code>where</code> tells the agent which folder it is working in, by asking the client for its roots.</p>
             <p class="file">server.ts</p>
@@ -368,7 +368,7 @@ const tools: Tool[] = [</pre>
             <p>In 2025, a client opened with <code>initialize</code> and said once what it could do. The server could then send requests back to it.</p>
             <p>On 2026-07-28 there is no <code>initialize</code>. That breaks two things v1 let you assume:</p>
             <table class="t"><thead><tr><th></th><th>2025</th><th>2026-07-28</th></tr></thead><tbody><tr><td>What the client can do</td><td><code>server.getClientCapabilities()</code></td><td>sent with every request, in its envelope</td></tr><tr><td>Asking the client for something</td><td>the server calls it: <code>server.listRoots()</code></td><td>the server returns "I need this", and the client retries the call with the answer</td></tr></tbody></table>
-            <p>The example uses roots because many v1 servers do. The 2026-07-28 spec deprecates roots, though they still work in v2. Asking the user a question (elicitation) follows the same pattern, so what you learn here carries over.</p>
+            <p>The example uses roots because many v1 servers do. The 2026-07-28 spec deprecates roots, though they still work in v2. Asking the user a question (elicitation) follows the same pattern, so what you learn here carries over. One difference: a user can decline or cancel a question, so check <code>answer.action</code> before you use the answer.</p>
             <p>This is already how some clients connect. Claude Code 2.1.358 opens with <code>server/discover</code> on 2026-07-28, then answers a roots request by retrying the call.</p>
             <h2>4. Write the handler once</h2>
             <p>Here is <code>server.ts</code> finished:</p>
