@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>We moved an MCP server to TypeScript SDK v2. The codemod made 36 changes. Here are the rest. — WOLFE ∞ JAMES</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <meta name="description" content="A tested guide to moving a TypeScript MCP server from SDK v1 to v2: what the codemod does, what it leaves to you, and how to answer 2026-07-28 clients without changing anything for 2025 ones.">
+    <meta name="author" content="James | wolfejam">
+    <link rel="canonical" href="https://wolfejam.dev/blog/mcp-typescript-sdk-v2">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://wolfejam.dev/blog/mcp-typescript-sdk-v2">
+    <meta property="og:title" content="We moved an MCP server to TypeScript SDK v2. The codemod made 36 changes. Here are the rest. — WOLFE ∞ JAMES">
+    <meta property="og:description" content="A tested guide to moving a TypeScript MCP server from SDK v1 to v2: what the codemod does, what it leaves to you, and how to answer 2026-07-28 clients without changing anything for 2025 ones.">
+    <meta property="og:image" content="https://wolfejam.dev/blog/og-mcp-typescript-sdk-v2.png">
+    <meta name="twitter:image" content="https://wolfejam.dev/blog/og-mcp-typescript-sdk-v2.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+        // Same theme key as the home page, set before paint.
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --bg-primary: #fefcf8;
+            --bg-secondary: #f9f6f1;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #7a7a7a;
+            --accent: #E74C3C;
+            --accent-hover: #C0392B;
+            --faf: #FF6B35;
+            --faf-hover: #e55a2b;
+            --service: #E74C3C;
+            --service-hover: #C0392B;
+            --border: #e5e5e5;
+            --code-bg: #f5f5f5;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --accent: #E74C3C;
+            --accent-hover: #ff7b6e;
+            --faf: #FF6B35;
+            --faf-hover: #ff8a5c;
+            --service: #E74C3C;
+            --service-hover: #ff7b6e;
+            --border: #333333;
+            --code-bg: #262626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+        header { padding: 24px 0; border-bottom: 1px solid var(--border); background: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        header .container { max-width: 1200px; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo, .logo:hover { font-size: 24px; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo .car { font-size: 34px; line-height: 1; vertical-align: -0.12em; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-sep { color: var(--text-muted); font-size: 15px; }
+        .nav-link { color: var(--text-primary); font-weight: 600; font-size: 15px; text-decoration: none; }
+        .nav-link:hover, .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
+        .nav-link.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+        .nav-worth-it { font-size: 26px; line-height: 1; text-decoration: none; }
+        a.faf { color: var(--faf); }
+        a.faf:hover { color: var(--faf-hover); }
+        main { padding: 48px 0 64px; }
+        h1 { font-size: 2rem; letter-spacing: 0.02em; }
+        .intro { color: var(--text-secondary); margin-top: 8px; }
+
+        .week { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .week h2 { font-size: 1.35rem; }
+        .week h2 a { color: inherit; text-decoration: none; }
+        .week .range { color: var(--text-muted); font-size: 0.95rem; }
+        .week h3 { font-size: 1rem; margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        .week ul { list-style: none; }
+        .week li { padding: 10px 0 10px 16px; border-left: 3px solid var(--accent); margin-bottom: 10px; background: var(--bg-secondary); border-radius: 0 6px 6px 0; padding-right: 12px; }
+        .week li strong { color: var(--text-primary); }
+        .week li .sub { display: block; color: var(--text-secondary); font-size: 0.95rem; margin-top: 2px; }
+
+        a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+        a:hover { color: var(--text-secondary); }
+        a.service { color: var(--service); font-weight: 600; }
+        a.service:hover { color: var(--service-hover); }
+        code { background: var(--code-bg); color: var(--text-primary); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+
+        .door { margin-top: 56px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+        .door p { color: var(--text-secondary); }
+        .more { margin-top: 48px; color: var(--text-secondary); }
+        .share { margin-top: 32px; color: var(--text-secondary); font-size: 0.95rem; }
+        .share a, .share button { color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+        .share a:hover, .share button:hover { color: var(--accent-hover); text-decoration: underline; }
+        .share .sep { color: var(--text-muted); margin: 0 6px; }
+        .share .native { display: none; }
+        .credit { margin-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
+    
+        .post-list { list-style: none; margin-top: 32px; }
+        .post-list li { padding: 20px 0; border-top: 1px solid var(--border); }
+        .post-list a.title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .post-list a.title:hover { color: var(--accent); }
+        .post-list .meta, .byline { color: var(--text-muted); font-size: 0.9rem; }
+        .post-list .summary { color: var(--text-secondary); margin-top: 4px; }
+
+        article h1 { font-size: 2.1rem; line-height: 1.2; }
+        article .subtitle { color: var(--text-secondary); font-size: 1.15rem; margin-top: 8px; }
+        article .byline { margin-top: 12px; }
+        article h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+        article p { margin: 0 0 16px; color: var(--text-primary); }
+        article ul { margin: 0 0 16px 22px; }
+        article ol { margin: 0 0 16px 22px; }
+        article li { margin-bottom: 8px; }
+        article blockquote { margin: 16px 0; padding: 12px 18px; border-left: 3px solid var(--accent); background: var(--bg-secondary); border-radius: 0 6px 6px 0; color: var(--text-secondary); font-style: italic; }
+        article .closer { font-size: 1.15rem; font-weight: 700; margin-top: 8px; }
+        main.post { padding-top: 80px; }
+        article h3 { font-size: 1rem; margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        article .checked { color: var(--text-muted); font-size: 0.9rem; margin-top: 32px; }
+
+        /* WolfejamGizmo - Signature half-moon theme toggle */
+        .wolfejam-gizmo {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            outline: none;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .wolfejam-gizmo__gradient {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFF 50%, #121212 50%);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .wolfejam-gizmo__gradient--dark {
+            transform: rotate(180deg);
+        }
+
+        .wolfejam-gizmo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 255, 255, 0.3);
+        }
+
+        .wolfejam-gizmo:active {
+            transform: scale(0.95);
+        }
+
+        .wolfejam-gizmo:focus {
+            outline: 2px solid #00FFFF;
+            outline-offset: 2px;
+        }
+
+        .wolfejam-gizmo:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .wolfejam-gizmo__tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            background: #fffccc;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .wolfejam-gizmo:hover .wolfejam-gizmo__tooltip {
+            opacity: 1;
+        }
+
+        .wolfejam-gizmo__tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid #fffccc;
+        }
+        @media (max-width: 520px) {
+            header { padding: 16px 0; }
+            .logo { font-size: 17px; white-space: nowrap; }
+            .logo .car { font-size: 24px; }
+            .nav-right { gap: 9px; }
+            .nav-link, .nav-shipped { font-size: 14px; }
+            .nav-sep { display: none; }
+            .nav-worth-it { font-size: 22px; }
+        }
+        .cm { margin: 20px 0; padding: 10px 16px; border-left: 2px solid var(--border); font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary); }
+        .cm .ln { display: block; position: relative; padding-left: 3.2ch; }
+        .cm .ln::before { content: "//"; position: absolute; left: 0; }
+        .cm .ln.cont { padding-left: calc(3.2ch + var(--lab, 0ch)); }
+        .cm b { color: var(--text-primary); font-weight: 700; }
+        .cm.gotcha { border-left-color: var(--faf); }
+        .cm.gotcha b { color: var(--faf); }
+        .cm.tried { border-left-style: dashed; }
+        pre.code { margin: 16px 0; padding: 16px 18px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 0.86rem; line-height: 1.55; }
+        pre.code .c { color: var(--text-muted); }
+        pre.code .hl { background: rgba(255, 107, 53, 0.18); border-radius: 3px; padding: 1px 2px; }
+        .file { font-family: "SF Mono", Menlo, monospace; font-size: 0.78rem; color: var(--text-muted); margin: 20px 0 -10px; }
+        @media (max-width: 480px) { pre.code, .cm { font-size: 0.8rem; } }
+        figure.dia { margin: 24px 0; }
+        figure.dia svg { width: 100%; height: auto; display: block; }
+        figure.dia figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+        .dia .box { fill: var(--bg-secondary); stroke: var(--border); }
+        .dia .ink { fill: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mut { fill: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .dia .mono { font-family: "SF Mono", Menlo, monospace; }
+        .dia .line { stroke: var(--text-secondary); fill: none; }
+        .dia .red { fill: var(--accent); }
+        .dia .redline { stroke: var(--accent); fill: none; }
+        .dia .ok { fill: #2e9d5b; }
+        .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .vs > div { min-width: 0; }
+        .vs .k { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: -8px; }
+        @media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+        .vs.stack { grid-template-columns: 1fr; }
+        table.t { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92rem; }
+        table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+        table.t th { color: var(--text-secondary); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <!-- WolfejamGizmo - Signature theme toggle (same as the home page) -->
+    <button class="wolfejam-gizmo" id="themeToggle" aria-label="Toggle theme">
+        <div class="wolfejam-gizmo__gradient" id="themeGradient"></div>
+        <div class="wolfejam-gizmo__tooltip" id="themeTooltip">WolfeJam's Gizmo</div>
+    </button>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo"><span class="car">🏎️</span>✨ wolfejam.dev</a>
+            <div class="nav-right">
+                <a href="/blog" class="nav-link active" aria-current="page">Blog</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/info" class="nav-link">Info</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/#worth-it" class="nav-worth-it" aria-label="Worth-It Service">🧰</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container post">
+        <article>
+            <h1>We moved an MCP server to TypeScript SDK v2. The codemod made 36 changes. Here are the rest.</h1>
+            <p class="subtitle">Run the codemod, serve 2026-07-28 and 2025 clients from one server, and test both</p>
+            <p class="byline">Guide · Dec 28, 2026 · <a href="/blog">Blog</a></p>
+
+            <p><strong>TL;DR:</strong> Moving a TypeScript MCP server from SDK v1 to v2 is two jobs. The official codemod does most of the first one: new packages, new imports, new handler names. The second is yours: answering 2026-07-28 clients without changing anything for 2025 ones. This guide does both on a small server, with a test for each kind of client. Every code block was run on SDK 2.6.0.</p>
+            <p>You need Node 20.6 or later (tested on Node 22 and 24), a working v1 server (<code>@modelcontextprotocol/sdk</code> 1.x) that uses the low-level <code>Server</code> class, and Git, so each step can be its own commit. The example is an ES module project (<code>"type": "module"</code>) with <code>module</code> and <code>moduleResolution</code> set to <code>NodeNext</code>.</p>
+            <p>The steps come from a real upgrade: <a href="https://github.com/Wolfe-Jam/mcp-context-card/pull/85">mcp-context-card PR #85</a>. The <a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2">official upgrade guide</a> is the full reference. This is one path through it. PR #85 was done on SDK 2.4.0 and asks for roots in two ways, one for each protocol. This guide uses one, rerun on 2.6.0.</p>
+            <h2>Try it</h2>
+            <p>The finished server and its tests are in <a href="https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3">a public gist</a>:</p>
+<pre class="code">git clone https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3.git where-server
+cd where-server
+npm install
+npm test</pre>
+            <p>The gist has <a href="https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3/revisions">one revision per stage</a>: the v1 server, the server after steps 1 and 2, and the finished one. To follow along from the start on your own branch, run <code>git switch -c follow main~2</code>, then <code>npm install</code> again.</p>
+            <h2>The server we start with</h2>
+            <p>It has two tools. <code>echo</code> repeats text. <code>where</code> tells the agent which folder it is working in, by asking the client for its roots.</p>
+            <p class="file">server.ts</p>
+<pre class="code">// where-server: tells an agent which folder it is working in.
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+
+const tools = [
+  { name: "where", description: "The project folder", inputSchema: { type: "object", properties: {} } },
+  { name: "echo", description: "Repeat some text", inputSchema: { type: "object", properties: { text: { type: "string" } } } },
+];
+
+export function createServer(): Server {
+  const server = new Server({ name: "where-server", version: "1.0.0" }, { capabilities: { tools: {} } });
+
+  server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({ tools }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
+    if (req.params.name === "echo") {
+      return { content: [{ type: "text", text: String(req.params.arguments?.text ?? "") }] };
+    }
+    let folder = process.cwd();
+    if (server.getClientCapabilities()?.roots) {
+      const { roots } = await server.listRoots();
+      if (roots[0]) folder = roots[0].uri;
+    }
+    return { content: [{ type: "text", text: folder }] };
+  });
+
+  return server;
+}</pre>
+            <p class="file">stdio.ts</p>
+<pre class="code">import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createServer } from "./server.js";
+
+await createServer().connect(new StdioServerTransport());</pre>
+            <p class="file">http.ts</p>
+<pre class="code">import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { createServer } from "./server.js";
+
+export async function handle(request: Request): Promise&lt;Response&gt; {
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  await createServer().connect(transport);
+  return transport.handleRequest(request);
+}</pre>
+            <h2>1. Run the codemod</h2>
+            <p>Commit first, then:</p>
+<pre class="code">npx @modelcontextprotocol/codemod@2.6.0 v1-to-v2 .
+npm install</pre>
+            <p>It rewrites your code and swaps the packages in <code>package.json</code>. On this server it makes 6 changes in 3 files. On mcp-context-card it made 36 in 11. The one you'll notice most is that handlers are now registered by method name:</p>
+<pre class="code">-  server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({ tools }));
++  server.setRequestHandler('tools/list', async () =&gt; ({ tools }));</pre>
+            <p>Before you commit:</p>
+            <ol>
+                <li><strong>Search for what it couldn't finish:</strong> <code>grep -rn --exclude-dir=node_modules '@mcp-codemod-error' .</code>. This example has none; a bigger server may.</li>
+                <li><strong>Run your formatter.</strong> The codemod doesn't format its output.</li>
+                <li><strong>Check the top of every changed file.</strong> The codemod can delete a <code>/** */</code> comment above the first SDK import. It removed the 16-line header of <code>src/server.ts</code> in mcp-context-card.</li>
+            </ol>
+            <h2>2. Run the type checker as well as the tests</h2>
+<pre class="code">npx tsc --noEmit</pre>
+<pre class="code">server.ts(12,54): error TS2322: ...
+  The types of 'inputSchema.type' are incompatible between these types.
+    Type 'string' is not assignable to type '"object"'.</pre>
+            <p>v2 checks each tool against its <code>Tool</code> type, and a plain object literal is too loose. Give the list a type:</p>
+<pre class="code">import type { Tool } from "@modelcontextprotocol/server";
+
+const tools: Tool[] = [</pre>
+            <p>Don't rely on your tests to find this. Runners such as <code>tsx</code> strip the types without checking them. On mcp-context-card, all 210 tests passed with a type error still there.</p>
+            <p><strong>Commit here.</strong> You're on v2, and your server still speaks only the 2025 protocol, as before. In <code>stdio.ts</code> and <code>http.ts</code> the codemod changed only the imports; steps 5 and 6 replace what's inside. If something breaks later, you'll know it wasn't the package move.</p>
+            <h2>3. Why the handlers have to change</h2>
+            <p>In 2025, a client opened with <code>initialize</code> and said once what it could do. The server could then send requests back to it.</p>
+            <p>On 2026-07-28 there is no <code>initialize</code>. That breaks two things v1 let you assume:</p>
+            <table class="t"><thead><tr><th></th><th>2025</th><th>2026-07-28</th></tr></thead><tbody><tr><td>What the client can do</td><td><code>server.getClientCapabilities()</code></td><td>sent with every request, in its envelope</td></tr><tr><td>Asking the client for something</td><td>the server calls it: <code>server.listRoots()</code></td><td>the server returns "I need this", and the client retries the call with the answer</td></tr></tbody></table>
+            <p>The example uses roots because many v1 servers do. The 2026-07-28 spec deprecates roots, though they still work in v2. Asking the user a question (elicitation) follows the same pattern, so what you learn here carries over. One difference: a user can decline or cancel a question, so check <code>answer.action</code> before you use the answer.</p>
+            <p>This is already how some clients connect. Claude Code 2.1.358 opens with <code>server/discover</code> on 2026-07-28, then answers a roots request by retrying the call.</p>
+            <h2>4. Write the handler once</h2>
+            <p>Here is <code>server.ts</code> finished:</p>
+<pre class="code">// where-server: tells an agent which folder it is working in.
+import { CLIENT_CAPABILITIES_META_KEY, inputRequired, inputResponse, Server } from "@modelcontextprotocol/server";
+import type { ClientCapabilities, ProtocolEra, ServerContext, Tool } from "@modelcontextprotocol/server";
+
+const tools: Tool[] = [
+  { name: "where", description: "The project folder", inputSchema: { type: "object", properties: {} } },
+  { name: "echo", description: "Repeat some text", inputSchema: { type: "object", properties: { text: { type: "string" } } } },
+];
+
+export function createServer(era: ProtocolEra = "legacy"): Server {
+  const server = new Server({ name: "where-server", version: "2.0.0" }, { capabilities: { tools: {} } });
+
+  // 2026-07-28 clients send their capabilities with every request; 2025 clients sent them once, at initialize.
+  function clientCapabilities(ctx: ServerContext): ClientCapabilities | undefined {
+    if (era === "legacy") return server.getClientCapabilities();
+    const envelope = ctx.mcpReq.envelope as Record&lt;string, unknown&gt; | undefined;
+    return envelope?.[CLIENT_CAPABILITIES_META_KEY] as ClientCapabilities | undefined;
+  }
+
+  server.setRequestHandler("tools/list", async () =&gt; ({ tools }));
+
+  server.setRequestHandler("tools/call", async (req, ctx) =&gt; {
+    if (req.params.name === "echo") {
+      return { content: [{ type: "text", text: String(req.params.arguments?.text ?? "") }] };
+    }
+    let folder = process.cwd();
+    if (clientCapabilities(ctx)?.roots) {
+      const answer = inputResponse(ctx.mcpReq.inputResponses, "roots");
+      if (answer.kind === "missing") {
+        return inputRequired({ inputRequests: { roots: inputRequired.listRoots() } });
+      }
+      if (answer.kind === "roots" &amp;&amp; answer.roots[0]) folder = answer.roots[0].uri;
+    }
+    return { content: [{ type: "text", text: folder }] };
+  });
+
+  return server;
+}</pre>
+            <ul>
+                <li><strong><code>era</code></strong> says which protocol this instance is serving. The SDK passes it in, as the next two steps show.</li>
+                <li><strong><code>clientCapabilities</code></strong> reads them from the right place for each era. Your editor will mark <code>getClientCapabilities()</code> as deprecated. Keep it: it's still how you read them for a 2025 client.</li>
+                <li><strong><code>inputRequired</code></strong> replaces <code>server.listRoots()</code>. For a 2025 client over stdio, or over HTTP with a session and streaming, the SDK turns it into an ordinary <code>roots/list</code> request.</li>
+                <li><strong>The version</strong> went to 2.0.0 by choice. Nothing requires it.</li>
+            </ul>
+            <p><strong>Don't use this handler for 2025 clients on a server that has sessions and <code>enableJsonResponse</code>.</strong> The SDK can't send its request to the client there, so the call hangs until the client gives up, or for up to 10 minutes on the server. The capability check doesn't help, because the client does have roots. Turn streaming on for that server. The HTTP example below is safe because it has no sessions.</p>
+            <p>Keep the capability check. Without it, a client that has no roots gets an error instead of the fallback folder.</p>
+            <h2>5. Serve both over stdio</h2>
+            <p class="file">stdio.ts</p>
+<pre class="code">import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { createServer } from "./server.js";
+
+serveStdio(({ era }) =&gt; createServer(era));</pre>
+            <p><code>serveStdio</code> works out which protocol the client speaks, then builds one server for that connection.</p>
+            <h2>6. Serve both over HTTP</h2>
+            <p class="file">http.ts</p>
+<pre class="code">import {
+  createMcpHandler,
+  hostHeaderValidationResponse,
+  isLegacyRequest,
+  localhostAllowedHostnames,
+  localhostAllowedOrigins,
+  originValidationResponse,
+  WebStandardStreamableHTTPServerTransport,
+} from "@modelcontextprotocol/server";
+import { createServer } from "./server.js";
+
+const modern = createMcpHandler(({ era }) =&gt; createServer(era), { legacy: "reject" });
+
+// Your v1 code, unchanged: 2025 clients keep getting plain JSON.
+async function legacy(request: Request): Promise&lt;Response&gt; {
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  await createServer("legacy").connect(transport);
+  return transport.handleRequest(request);
+}
+
+export async function handle(request: Request): Promise&lt;Response&gt; {
+  // Refuse web pages that try to reach a server on your machine. Deployed? Use your own hostnames.
+  const refused =
+    hostHeaderValidationResponse(request, localhostAllowedHostnames()) ??
+    originValidationResponse(request, localhostAllowedOrigins());
+  if (refused) return refused;
+
+  return (await isLegacyRequest(request)) ? legacy(request) : modern.fetch(request);
+}</pre>
+            <p>You could use <code>createMcpHandler</code> alone, because by default it answers 2025 clients too. But it answers them with an event stream (<code>text/event-stream</code>). If your v1 server used <code>enableJsonResponse</code>, that changes what your existing clients receive. Splitting the traffic with <code>isLegacyRequest</code> keeps their replies as they were.</p>
+            <p>Three things to know:</p>
+            <ul>
+                <li><strong><code>responseMode: "json"</code> doesn't change that.</strong> It only affects 2026-07-28 replies, so 2025 clients still get a stream. It also drops any notification your tool sends before its result, and prints a warning to say so.</li>
+                <li><strong>On Express or plain Node</strong>, make a handler with <code>const node = toNodeHandler({ fetch: handle })</code> from <code>@modelcontextprotocol/node</code>. If you use <code>express.json()</code>, pass the parsed body: <code>app.all("/mcp", (req, res) =&gt; node(req, res, req.body))</code>. Without it, every client fails. That package has its own version number (2.1.3 as of December 26, 2026).</li>
+                <li><strong><code>createMcpHandler</code> doesn't check the <code>Host</code> or <code>Origin</code> header.</strong> That's why <code>handle</code> does it first, for both paths. Without it, a web page you visit could reach a server running on your own machine. The lists here allow only localhost, so on a deployed server pass your own hostnames, or every request is refused.</li>
+            </ul>
+            <h2>7. Prove it with every kind of client</h2>
+            <p>Three clients matter: one that speaks only 2026-07-28, one that negotiates, and one from 2025. Run each over both transports, with roots and without.</p>
+<pre class="code">npm install --save-dev @modelcontextprotocol/client tsx</pre>
+            <p class="file">eras.test.ts</p>
+<pre class="code">import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { handle } from "./http.js";
+
+const ROOT = "file:///work/my-project";
+const clients = [
+  { name: "2026-07-28 only", mode: { pin: "2026-07-28" }, speaks: "2026-07-28" },
+  { name: "negotiating", mode: "auto", speaks: "2026-07-28" },
+  { name: "2025", mode: "legacy", speaks: "2025-11-25" },
+] as const;
+
+function newClient(mode: (typeof clients)[number]["mode"], roots: boolean) {
+  const client = new Client(
+    { name: "test", version: "1.0.0" },
+    { capabilities: roots ? { roots: {} } : {}, versionNegotiation: { mode } },
+  );
+  if (roots) client.setRequestHandler("roots/list", async () =&gt; ({ roots: [{ uri: ROOT }] }));
+  return client;
+}
+const stdio = () =&gt; new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", "stdio.ts"] });
+const post = (url: string | URL, init?: RequestInit, host = "localhost") =&gt; {
+  const headers = new Headers(init?.headers);
+  headers.set("host", host); // a real HTTP client sends this for you
+  return handle(new Request(url, { ...init, headers }));
+};
+const http = () =&gt; new StreamableHTTPClientTransport(new URL("http://localhost/mcp"), { fetch: post });
+
+for (const { name, mode, speaks } of clients) {
+  for (const [wire, transport] of [["stdio", stdio], ["http", http]] as const) {
+    for (const roots of [true, false]) {
+      test(`${name} client, ${wire}, ${roots ? "with" : "no"} roots`, async (t) =&gt; {
+        const client = newClient(mode, roots);
+        t.after(() =&gt; client.close());
+        await client.connect(transport());
+        assert.equal(client.getNegotiatedProtocolVersion(), speaks);
+        const result = await client.callTool({ name: "where", arguments: {} });
+        // Stateless 2025 HTTP never sees the client's capabilities at tools/call, so it falls back.
+        const expected = roots &amp;&amp; !(wire === "http" &amp;&amp; mode === "legacy") ? ROOT : process.cwd();
+        assert.deepEqual(result.content, [{ type: "text", text: expected }]);
+      });
+    }
+  }
+}
+
+const listTools = {
+  method: "POST",
+  headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+};
+
+test("a 2025 client over HTTP still gets JSON, not a stream", async () =&gt; {
+  const response = await post("http://localhost/mcp", listTools);
+  assert.equal(response.headers.get("content-type"), "application/json");
+});
+
+test("echo repeats the text", async (t) =&gt; {
+  const client = newClient("auto", false);
+  t.after(() =&gt; client.close());
+  await client.connect(http());
+  const result = await client.callTool({ name: "echo", arguments: { text: "hello" } });
+  assert.deepEqual(result.content, [{ type: "text", text: "hello" }]);
+});
+
+test("an unknown host or origin is refused", async () =&gt; {
+  assert.equal((await post("http://localhost/mcp", listTools, "evil.example")).status, 403);
+  const headers = { ...listTools.headers, origin: "http://evil.example" };
+  assert.equal((await post("http://localhost/mcp", { ...listTools, headers })).status, 403);
+});</pre>
+<pre class="code">node --import tsx --test eras.test.ts</pre>
+<pre class="code">ℹ tests 15
+ℹ pass 15
+ℹ fail 0</pre>
+            <p>The HTTP tests call <code>handle</code> directly, so there's no port to open.</p>
+            <p>One result may surprise you. A 2025 client over stateless HTTP gets the fallback folder even when it has roots. Each request goes to a new server that never saw <code>initialize</code>, so it can't know. v1 did the same. 2026-07-28 fixes it, because the capabilities arrive with every request.</p>
+            <h3>If your users run goose</h3>
+            <p>goose opens with <code>server/discover</code> too, and waits about 10 seconds. If your answer arrives after that, goose closes the connection (<a href="https://github.com/aaif-goose/goose/issues/13432">goose#13432</a>). A server that starts slowly can hit this, and <code>serveStdio</code> does answer discover.</p>
+            <p>The fix is in goose's MCP library, <code>rmcp</code> 3.12. goose 1.64.0, the latest as of December 26, 2026, still ships <code>rmcp</code> 3.11.</p>
+            <p>mcp-context-card works around it by not answering goose's <code>server/discover</code> at all. goose then falls back to <code>initialize</code>, which has no deadline, and connects on 2025. The code is in <a href="https://github.com/Wolfe-Jam/mcp-context-card/blob/6431963aa03c17732e648d505e6b17f4b65a70c7/src/transport/goose.ts"><code>src/transport/goose.ts</code></a>, and it can go once goose ships <code>rmcp</code> 3.12 or later. If your server always starts quickly, you may not need it, but test a cold start.</p>
+            <h2>8. Tell anyone who imports your server</h2>
+            <p>If you export <code>createServer()</code>, it now returns a v2 <code>Server</code>. Code that calls <code>setRequestHandler(SomeRequestSchema, ...)</code> on it will throw. That breaks their code even though nothing changed for MCP clients, so say it in your changelog. Mention the new <code>era</code> argument too: it defaults to <code>"legacy"</code>, so <code>createServer()</code> with no argument still works and serves 2025 clients.</p>
+            <h2>Checklist</h2>
+            <ul>
+                <li>Codemod run, <code>@mcp-codemod-error</code> markers cleared, lost comments put back</li>
+                <li><code>tsc --noEmit</code> clean, not only the tests</li>
+                <li>The package move committed on its own</li>
+                <li>Capabilities read per request on 2026-07-28</li>
+                <li><code>inputRequired</code> in place of server-to-client calls, behind a capability check</li>
+                <li><code>serveStdio</code> for stdio</li>
+                <li>2025 HTTP clients still get the replies they had</li>
+                <li>No <code>inputRequired</code> for 2025 clients on a server with sessions and <code>enableJsonResponse</code></li>
+                <li><code>Host</code> and <code>Origin</code> checked before both HTTP paths</li>
+                <li>goose tested from a cold start</li>
+                <li>Three kinds of client tested on both transports</li>
+                <li>The library change in your changelog</li>
+            </ul>
+            <h2>Links</h2>
+            <ul>
+                <li><a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2">Official upgrade guide, v1 to v2</a></li>
+                <li><a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28">Supporting 2026-07-28</a></li>
+                <li><a href="https://github.com/Wolfe-Jam/mcp-context-card/pull/85">The real upgrade, mcp-context-card PR #85</a></li>
+            </ul>
+            <p class="checked">Checked against MCP TypeScript SDK 2.6.0, mcp-context-card PR #85 and goose 1.64.0, on December 27, 2026.</p>
+        </article>
+
+        <p class="share" data-url="https://wolfejam.dev/blog/mcp-typescript-sdk-v2" data-title="We moved an MCP server to TypeScript SDK v2. The codemod made 36 changes. Here are the rest."><span class="lab">Share: </span><span class="links"><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-typescript-sdk-v2" target="_blank" rel="noopener">LinkedIn</a><span class="sep">·</span><a href="https://twitter.com/intent/tweet?text=We%20moved%20an%20MCP%20server%20to%20TypeScript%20SDK%20v2.%20The%20codemod%20made%2036%20changes.%20Here%20are%20the%20rest.&amp;url=https%3A%2F%2Fwolfejam.dev%2Fblog%2Fmcp-typescript-sdk-v2" target="_blank" rel="noopener">X</a><span class="sep">·</span><button type="button" class="copy">Copy link</button></span><button type="button" class="native">Share this post</button></p>
+
+        <p class="more">More about me and my work: <a href="/info">wolfejam.dev/info</a></p>
+
+        <p class="credit">— Drafted by Claude · Edited by James Wolfe</p>
+    </main>
+    <script>
+    (function () {
+        var row = document.querySelector('.share'); if (!row) return;
+        var url = row.dataset.url, title = row.dataset.title;
+        var copy = row.querySelector('.copy');
+        copy.addEventListener('click', function () {
+            var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+            else prompt('Copy this link:', url);
+        });
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            row.querySelector('.links').style.display = 'none'; row.querySelector('.lab').style.display = 'none';
+            var b = row.querySelector('.native'); b.style.display = 'inline';
+            b.addEventListener('click', function () { navigator.share({ title: title, url: url }).catch(function () {}); });
+        }
+    })();
+    </script>
+    <script>
+        // WolfejamGizmo: same key as the home page, so the choice carries across the site.
+        (function () {
+            const html = document.documentElement;
+            const toggle = document.getElementById('themeToggle');
+            const gradient = document.getElementById('themeGradient');
+            const show = (t) => gradient.classList.toggle('wolfejam-gizmo__gradient--dark', t === 'dark');
+            show(html.getAttribute('data-theme'));
+            toggle.addEventListener('click', () => {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+        })();
+    </script>
+</body>
+</html>
