@@ -285,7 +285,7 @@
             <p>The MCP project publishes a test suite for exactly this: <a href="https://github.com/modelcontextprotocol/conformance"><code>@modelcontextprotocol/conformance</code></a>. It connects to a running server, runs scenarios written against the spec, and reports each check as passed, failed or warned. This tutorial wires it into CI for a real server, <a href="https://github.com/Wolfe-Jam/mcp-better">mcp-better</a> (Rust, <code>rmcp</code> 3.10), so that every pull request runs it.</p>
             <p>Everything below is in that repo: <code>scripts/conformance.sh</code>, <code>conformance-baseline.yml</code>, the <code>conformance/</code> folder and <code>.github/workflows/ci.yml</code>.</p>
             <h2>What the suite runs</h2>
-<pre class="code">npx --yes @modelcontextprotocol/conformance@0.2.0-alpha.12 \
+<pre class="code">npx --yes <!--email_off-->@modelcontextprotocol/conformance@0.2.0<!--/email_off-->-alpha.12 \
   server --url http://127.0.0.1:8799/mcp --requirements 2026-07-28</pre>
             <ul>
                 <li><code>--requirements 2026-07-28</code> runs <strong>50 scenarios</strong>. The suite <strong>scores 37</strong> of them; the other 13 (the Tasks extension and three pending scenarios) run but don't count toward its exit code.</li>
@@ -294,7 +294,7 @@
             </ul>
             <h2>Step 1: Pin the suite and start the server</h2>
             <p>Pin an exact version. The suite is in alpha and its checks change between releases; an unpinned run can go red on a day nothing in your server changed.</p>
-<pre class="code">SUITE="@modelcontextprotocol/conformance@0.2.0-alpha.12"
+<pre class="code">SUITE="<!--email_off-->@modelcontextprotocol/conformance@0.2.0<!--/email_off-->-alpha.12"
 PORT=8799
 MCP_BETTER_HTTP_ADDR="127.0.0.1:$PORT" target/debug/mcp-better --http &amp;</pre>
             <p><code>scripts/conformance.sh</code> also refuses to start when something already listens on the port. Without that check, a server left over from an earlier run gets tested instead of the one just built.</p>
