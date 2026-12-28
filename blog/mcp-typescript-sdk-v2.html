@@ -280,7 +280,7 @@
         <article>
             <h1>We moved an MCP server to TypeScript SDK v2. The codemod made 36 changes. Here are the rest.</h1>
             <p class="subtitle">Run the codemod, serve 2026-07-28 and 2025 clients from one server, and test both</p>
-            <p class="byline">Guide · Dec 27, 2026 · <a href="/blog">Blog</a></p>
+            <p class="byline">Guide · Dec 28, 2026 · <a href="/blog">Blog</a></p>
 
             <p><strong>TL;DR:</strong> Moving a TypeScript MCP server from SDK v1 to v2 is two jobs. The official codemod does most of the first one: new packages, new imports, new handler names. The second is yours: answering 2026-07-28 clients without changing anything for 2025 ones. This guide does both on a small server, with a test for each kind of client. Every code block was run on SDK 2.6.0.</p>
             <p>You need Node 20.6 or later (tested on Node 22 and 24), a working v1 server (<code>@modelcontextprotocol/sdk</code> 1.x) that uses the low-level <code>Server</code> class, and Git, so each step can be its own commit. The example is an ES module project (<code>"type": "module"</code>) with <code>module</code> and <code>moduleResolution</code> set to <code>NodeNext</code>.</p>
