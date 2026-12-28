@@ -283,7 +283,7 @@
             <p class="byline">Guide · Dec 27, 2026 · <a href="/blog">Blog</a></p>
 
             <p><strong>TL;DR:</strong> Moving a TypeScript MCP server from SDK v1 to v2 is two jobs. The official codemod does most of the first one: new packages, new imports, new handler names. The second is yours: answering 2026-07-28 clients without changing anything for 2025 ones. This guide does both on a small server, with a test for each kind of client. Every code block was run on SDK 2.6.0.</p>
-            <p>You need Node 20 or later, a working v1 server (<code>@modelcontextprotocol/sdk</code> 1.x) that uses the low-level <code>Server</code> class, and Git, so each step can be its own commit. The example is an ES module project (<code>"type": "module"</code>) with <code>module</code> and <code>moduleResolution</code> set to <code>NodeNext</code>.</p>
+            <p>You need Node 20.6 or later (tested on Node 22 and 24), a working v1 server (<code>@modelcontextprotocol/sdk</code> 1.x) that uses the low-level <code>Server</code> class, and Git, so each step can be its own commit. The example is an ES module project (<code>"type": "module"</code>) with <code>module</code> and <code>moduleResolution</code> set to <code>NodeNext</code>.</p>
             <p>The steps come from a real upgrade: <a href="https://github.com/Wolfe-Jam/mcp-context-card/pull/85">mcp-context-card PR #85</a>. The <a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2">official upgrade guide</a> is the full reference. This is one path through it. PR #85 was done on SDK 2.4.0 and asks for roots in two ways, one for each protocol. This guide uses one, rerun on 2.6.0.</p>
             <h2>Try it</h2>
             <p>The finished server and its tests are in <a href="https://gist.github.com/Wolfe-Jam/b95b2c65099543b2caada5beb4897db3">a public gist</a>:</p>
@@ -463,7 +463,7 @@ export async function handle(request: Request): Promise&lt;Response&gt; {
             <p>Three things to know:</p>
             <ul>
                 <li><strong><code>responseMode: "json"</code> doesn't change that.</strong> It only affects 2026-07-28 replies, so 2025 clients still get a stream. It also drops any notification your tool sends before its result, and prints a warning to say so.</li>
-                <li><strong>On Express or plain Node</strong>, use <code>toNodeHandler({ fetch: handle })</code> from <code>@modelcontextprotocol/node</code>. That package has its own version number (2.1.3 as of December 26, 2026).</li>
+                <li><strong>On Express or plain Node</strong>, make a handler with <code>const node = toNodeHandler({ fetch: handle })</code> from <code>@modelcontextprotocol/node</code>. If you use <code>express.json()</code>, pass the parsed body: <code>app.all("/mcp", (req, res) =&gt; node(req, res, req.body))</code>. Without it, every client fails. That package has its own version number (2.1.3 as of December 26, 2026).</li>
                 <li><strong><code>createMcpHandler</code> doesn't check the <code>Host</code> or <code>Origin</code> header.</strong> That's why <code>handle</code> does it first, for both paths. Without it, a web page you visit could reach a server running on your own machine. The lists here allow only localhost, so on a deployed server pass your own hostnames, or every request is refused.</li>
             </ul>
             <h2>7. Prove it with every kind of client</h2>
@@ -494,7 +494,7 @@ function newClient(mode: (typeof clients)[number]["mode"], roots: boolean) {
 const stdio = () =&gt; new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", "stdio.ts"] });
 const post = (url: string | URL, init?: RequestInit, host = "localhost") =&gt; {
   const headers = new Headers(init?.headers);
-  headers.set("host", host); // a real HTTP server sets this for you
+  headers.set("host", host); // a real HTTP client sends this for you
   return handle(new Request(url, { ...init, headers }));
 };
 const http = () =&gt; new StreamableHTTPClientTransport(new URL("http://localhost/mcp"), { fetch: post });
