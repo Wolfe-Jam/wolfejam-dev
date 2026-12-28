@@ -342,7 +342,7 @@ export async function handle(request: Request): Promise&lt;Response&gt; {
 }</pre>
             <h2>1. Run the codemod</h2>
             <p>Commit first, then:</p>
-<pre class="code">npx @modelcontextprotocol/codemod@2.6.0 v1-to-v2 .
+<pre class="code">npx <!--email_off-->@modelcontextprotocol/codemod@2.6.0<!--/email_off--> v1-to-v2 .
 npm install</pre>
             <p>It rewrites your code and swaps the packages in <code>package.json</code>. On this server it makes 6 changes in 3 files. On mcp-context-card it made 36 in 11. The one you'll notice most is that handlers are now registered by method name:</p>
 <pre class="code">-  server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({ tools }));
