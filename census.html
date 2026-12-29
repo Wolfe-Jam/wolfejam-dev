@@ -120,6 +120,7 @@
         td.name a { font-weight: 600; }
         .door.top { margin-top: 32px; }
         @media (max-width: 560px) { th:nth-child(2), td:nth-child(2) { display: none; } }
+        @media (max-width: 440px) { th:nth-child(3), td:nth-child(3) { display: none; } }
         /* WolfejamGizmo - Signature half-moon theme toggle */
         .wolfejam-gizmo {
             position: fixed;
@@ -204,6 +205,10 @@
             border-right: 4px solid transparent;
             border-top: 4px solid #fffccc;
         }
+        /* Five menu items: where they don't fit beside the logo, the menu takes its own line, kept right; the logo stays on one line. */
+        nav { flex-wrap: wrap; row-gap: 8px; column-gap: 16px; }
+        .nav-right { margin-left: auto; }
+        .logo { white-space: nowrap; }
         @media (max-width: 520px) {
             header { padding: 16px 0; }
             .logo { font-size: 17px; white-space: nowrap; }
@@ -228,6 +233,8 @@
                 <a href="/blog" class="nav-link">Blog</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/census" class="nav-link active" aria-current="page">Census</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/info" class="nav-link">Info</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
@@ -267,12 +274,14 @@
             <p>Want your own MCP server checked, and kept healthy? <a class="service" href="/#worth-it">The Worth-It Service</a> starts with a free report.</p>
         </section>
 
-        <p class="credit">— Drafted by Claude · Approved by James Wolfe</p>
+        <p class="credit">— Prepared with Claude · Reviewed and approved by James Wolfe</p>
     </main>
     <script>
         // The census page: everything below is read from the census's latest.json, so it updates with each merged count.
         // Counting follows src/census.py readme(): active servers, one owner per GitHub account (case-insensitive).
         (function () {
+            // Counted but not listed on this page (adult content, James 2026-12-29). Matched by owner, the same key as the owner count.
+            const HIDDEN = ['ntranch'];
             const SRC = 'https://raw.githubusercontent.com/Wolfe-Jam/rust-mcp-census/main/latest.json';
             const GH = /^(?:git\+)?https?:\/\/(?:www\.)?github\.com\/([\w.-]+)/i;
             const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -286,7 +295,8 @@
 
             function render(snap) {
                 const rows = snap.servers.filter((r) => ('status' in r ? r.status : 'active') === 'active');
-                const owners = new Set(rows.map((r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase()));
+                const ownerKey = (r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase();
+                const owners = new Set(rows.map(ownerKey));
                 const lastStart = add(weekStart(snap.date), -7), lastEnd = add(lastStart, 6);
                 const lastWeek = rows.filter((r) => r.first_cargo >= lastStart && r.first_cargo <= lastEnd).length;
                 document.getElementById('stats').innerHTML =
@@ -318,13 +328,15 @@
                 const prev = weeks.length > 1 ? weeks[weeks.length - 2] : weeks[0], now = weeks[weeks.length - 1];
                 document.getElementById('chart').innerHTML = svg + '<p class="note">' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + '; ' + prev.total + ' by the end of the week of ' + fmt(prev.w) + '; ' + now.total + ' so far in the week of ' + fmt(now.w) + '.</p>';
 
-                const list = rows.slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
-                document.getElementById('list').innerHTML = '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
+                const year = snap.date.slice(0, 4);
+                const list = rows.filter((r) => !HIDDEN.includes(ownerKey(r))).slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
+                const hidden = rows.length - list.length;
+                document.getElementById('list').innerHTML = (hidden ? '<p class="note">' + hidden + ' of the ' + rows.length + ' servers aren\'t listed here (adult content). They are in the count and in the <a href="' + SRC + '">census data</a>.</p>' : '') + '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
                     list.map((r) => {
                         const repo = safeUrl(r.repo);
                         const name = repo ? '<a href="' + esc(repo) + '" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name);
                         const crate = r.crate ? '<a href="https://crates.io/crates/' + encodeURIComponent(r.crate) + '" rel="noopener">' + esc(r.crate) + '</a>' : '';
-                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo) + '</td></tr>';
+                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo, r.first_cargo.slice(0, 4) !== year) + '</td></tr>';
                     }).join('') + '</tbody></table>';
             }
 

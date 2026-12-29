@@ -211,6 +211,10 @@
             border-right: 4px solid transparent;
             border-top: 4px solid #fffccc;
         }
+        /* Five menu items: where they don't fit beside the logo, the menu takes its own line, kept right; the logo stays on one line. */
+        nav { flex-wrap: wrap; row-gap: 8px; column-gap: 16px; }
+        .nav-right { margin-left: auto; }
+        .logo { white-space: nowrap; }
         @media (max-width: 520px) {
             header { padding: 16px 0; }
             .logo { font-size: 17px; white-space: nowrap; }
@@ -267,6 +271,8 @@
                 <a href="/blog" class="nav-link active" aria-current="page">Blog</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/census" class="nav-link">Census</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/info" class="nav-link">Info</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
