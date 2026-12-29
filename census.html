@@ -312,7 +312,7 @@
                     const last = i === weeks.length - 1;
                     svg += '<rect x="' + (x + 1).toFixed(1) + '" y="' + y(k.total).toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + (H - pad - y(k.total)).toFixed(1) + '"><title>Week of ' + fmt(k.w, true) + (last ? ' (so far)' : '') + ': ' + k.total + ' (+' + k.n + ')</title></rect>';
                     const m = k.w.slice(0, 7);
-                    if (m !== month) { month = m; svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 14) + '">' + day(k.w).toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}) + '</text>'; }
+                    if (m !== month) { month = m; if (x + 44 <= W) svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 14) + '">' + day(k.w).toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}) + '</text>'; }
                 });
                 svg += '<text x="0" y="' + (y(total) + 8).toFixed(1) + '">' + total + '</text><text x="0" y="' + (H - pad) + '">0</text></svg>';
                 const prev = weeks.length > 1 ? weeks[weeks.length - 2] : weeks[0], now = weeks[weeks.length - 1];
