@@ -216,6 +216,9 @@
             .logo { font-size: 17px; white-space: nowrap; }
             .logo .car { font-size: 24px; }
             .nav-right { gap: 9px; }
+            /* Five menu items don't fit beside the logo on a phone: the menu takes its own line, kept right. */
+            nav { flex-wrap: wrap; row-gap: 8px; }
+            .nav-right { margin-left: auto; }
             .nav-link, .nav-shipped { font-size: 14px; }
             .nav-sep { display: none; }
             .nav-worth-it { font-size: 22px; }
@@ -235,6 +238,8 @@
                 <a href="/blog" class="nav-link active" aria-current="page">Blog</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/census" class="nav-link">Census</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
                 <a href="/info" class="nav-link">Info</a>
                 <span class="nav-sep" aria-hidden="true">|</span>
