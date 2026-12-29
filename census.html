@@ -109,14 +109,15 @@
         .chart { margin-top: 16px; width: 100%; height: auto; display: block; }
         .chart rect { fill: var(--text-secondary); }
         .chart rect:hover { fill: var(--text-primary); }
-        .chart text { fill: var(--text-muted); font-size: 12px; }
+        .chart text { fill: var(--text-muted); font-size: 22px; }
         .chart line { stroke: var(--border); }
         table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.95rem; }
         th { text-align: left; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 6px; border-bottom: 1px solid var(--border); }
         td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
         td.num, th.num { text-align: right; white-space: nowrap; }
         td .sub { display: block; color: var(--text-secondary); font-size: 0.9rem; margin-top: 2px; overflow-wrap: anywhere; }
-        td.name a { font-weight: 600; overflow-wrap: anywhere; }
+        td.name { overflow-wrap: anywhere; word-break: break-word; }
+        td.name a { font-weight: 600; }
         .door.top { margin-top: 32px; }
         @media (max-width: 560px) { th:nth-child(2), td:nth-child(2) { display: none; } }
         /* WolfejamGizmo - Signature half-moon theme toggle */
@@ -250,7 +251,7 @@
 
         <section class="block">
             <h2>Servers, week by week</h2>
-            <p class="note">Total at the end of each week (Sunday to Saturday), by the date each server first listed a cargo package.</p>
+            <p class="note">Total at the end of each week (Sunday to Saturday), by the date each server first listed a cargo package. The last bar is the week in progress.</p>
             <div id="chart"></div>
         </section>
 
@@ -284,14 +285,14 @@
             const safeUrl = (u) => /^https:\/\//i.test(u || '') ? u : '';
 
             function render(snap) {
-                const rows = snap.servers.filter((r) => (r.status || 'active') === 'active');
+                const rows = snap.servers.filter((r) => ('status' in r ? r.status : 'active') === 'active');
                 const owners = new Set(rows.map((r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase()));
                 const lastStart = add(weekStart(snap.date), -7), lastEnd = add(lastStart, 6);
                 const lastWeek = rows.filter((r) => r.first_cargo >= lastStart && r.first_cargo <= lastEnd).length;
                 document.getElementById('stats').innerHTML =
-                    '<div class="stat"><strong>' + rows.length + ' servers from ' + owners.size + ' owners</strong><span>Active, in the official MCP Registry</span></div>' +
+                    '<div class="stat"><strong>' + rows.length + ' servers from ' + owners.size + ' owners</strong><span>Active, of ' + Number(snap.registry_active).toLocaleString('en-US') + ' active in the official MCP Registry</span></div>' +
                     '<div class="stat"><strong>+' + lastWeek + '</strong><span>New last week (' + fmt(lastStart) + ' – ' + fmt(lastEnd) + ')</span></div>' +
-                    '<div class="stat"><strong>' + fmt(snap.date, true) + '</strong><span>Counted (of ' + snap.registry_active.toLocaleString('en-US') + ' active servers in all)</span></div>';
+                    '<div class="stat"><strong>' + fmt(snap.date, true) + '</strong><span>Date of the newest count</span></div>';
 
                 // Week-end totals from the first week to the week of the count.
                 const weeks = [];
@@ -301,7 +302,7 @@
                     total += n;
                     weeks.push({w, n, total});
                 }
-                const W = 720, H = 220, pad = 28, bw = (W - pad) / weeks.length;
+                const W = 720, H = 260, pad = 52, bw = (W - pad) / weeks.length;
                 const y = (v) => H - pad - (H - 2 * pad) * v / total;
                 let svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Rust MCP servers by week: ' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + ', ' + total + ' by ' + fmt(snap.date, true) + '">';
                 svg += '<line x1="' + pad + '" x2="' + W + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '"/>';
@@ -311,10 +312,11 @@
                     const last = i === weeks.length - 1;
                     svg += '<rect x="' + (x + 1).toFixed(1) + '" y="' + y(k.total).toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + (H - pad - y(k.total)).toFixed(1) + '"><title>Week of ' + fmt(k.w, true) + (last ? ' (so far)' : '') + ': ' + k.total + ' (+' + k.n + ')</title></rect>';
                     const m = k.w.slice(0, 7);
-                    if (m !== month) { month = m; svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '">' + day(k.w).toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}) + '</text>'; }
+                    if (m !== month) { month = m; svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 14) + '">' + day(k.w).toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}) + '</text>'; }
                 });
-                svg += '<text x="0" y="' + (y(total) + 4).toFixed(1) + '">' + total + '</text><text x="0" y="' + (H - pad) + '">0</text></svg>';
-                document.getElementById('chart').innerHTML = svg;
+                svg += '<text x="0" y="' + (y(total) + 8).toFixed(1) + '">' + total + '</text><text x="0" y="' + (H - pad) + '">0</text></svg>';
+                const prev = weeks.length > 1 ? weeks[weeks.length - 2] : weeks[0], now = weeks[weeks.length - 1];
+                document.getElementById('chart').innerHTML = svg + '<p class="note">' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + '; ' + prev.total + ' by the end of the week of ' + fmt(prev.w) + '; ' + now.total + ' so far in the week of ' + fmt(now.w) + '.</p>';
 
                 const list = rows.slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
                 document.getElementById('list').innerHTML = '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
@@ -322,12 +324,13 @@
                         const repo = safeUrl(r.repo);
                         const name = repo ? '<a href="' + esc(repo) + '" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name);
                         const crate = r.crate ? '<a href="https://crates.io/crates/' + encodeURIComponent(r.crate) + '" rel="noopener">' + esc(r.crate) + '</a>' : '';
-                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (r.stars == null ? '' : r.stars) + '</td><td class="num">' + fmt(r.first_cargo) + '</td></tr>';
+                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo) + '</td></tr>';
                     }).join('') + '</tbody></table>';
             }
 
             fetch(SRC, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render).catch(() => {
-                document.getElementById('stats').innerHTML = '<p class="note">The census data didn\'t load. The same numbers are in the <a href="https://github.com/Wolfe-Jam/rust-mcp-census">census repo</a>.</p>';
+                const note = '<p class="note">The census data didn\'t load. The same numbers are in the <a href="https://github.com/Wolfe-Jam/rust-mcp-census">census repo</a>.</p>';
+                ['stats', 'chart', 'list'].forEach((id) => { document.getElementById(id).innerHTML = note; });
             });
         })();
     </script>
