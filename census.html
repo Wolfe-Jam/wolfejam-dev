@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rust MCP Census — WOLFE ∞ JAMES</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <meta name="description" content="Every MCP server in the official MCP Registry that ships a Rust crate, counted each Sunday: how many, who owns them, and the full list.">
+    <meta name="author" content="James | wolfejam">
+    <link rel="canonical" href="https://wolfejam.dev/census">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wolfejam.dev/census">
+    <meta property="og:title" content="Rust MCP Census — WOLFE ∞ JAMES">
+    <meta property="og:description" content="Every MCP server in the official MCP Registry that ships a Rust crate, counted each Sunday: how many, who owns them, and the full list.">
+    <meta property="og:image" content="https://wolfejam.dev/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>
+        // Same theme key as the home page, set before paint.
+        try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --bg-primary: #fefcf8;
+            --bg-secondary: #f9f6f1;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #7a7a7a;
+            --accent: #FF6B35;
+            --accent-hover: #e55a2b;
+            --faf: #FF6B35;
+            --faf-hover: #e55a2b;
+            --service: #E74C3C;
+            --service-hover: #C0392B;
+            --border: #e5e5e5;
+            --code-bg: #f5f5f5;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --accent: #FF6B35;
+            --accent-hover: #ff8a5c;
+            --faf: #FF6B35;
+            --faf-hover: #ff8a5c;
+            --service: #E74C3C;
+            --service-hover: #ff7b6e;
+            --border: #333333;
+            --code-bg: #262626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+        header { padding: 24px 0; border-bottom: 1px solid var(--border); background: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        header .container { max-width: 1200px; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo, .logo:hover { font-size: 24px; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo .car { font-size: 34px; line-height: 1; vertical-align: -0.12em; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-sep { color: var(--text-muted); font-size: 15px; }
+        .nav-link { color: var(--text-primary); font-weight: 600; font-size: 15px; text-decoration: none; }
+        .nav-link:hover, .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
+        .nav-link.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+        .nav-worth-it { font-size: 26px; line-height: 1; text-decoration: none; }
+        a.faf { color: var(--faf); }
+        a.faf:hover { color: var(--faf-hover); }
+        main { padding: 48px 0 64px; }
+        h1 { font-size: 2rem; letter-spacing: 0.02em; }
+        .intro { color: var(--text-secondary); margin-top: 8px; }
+
+        .week { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .week h2 { font-size: 1.35rem; }
+        .week h2 a { color: inherit; text-decoration: none; }
+        .week .range { color: var(--text-muted); font-size: 0.95rem; }
+        .week h3 { font-size: 1rem; margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+        .week ul { list-style: none; }
+        .week li { padding: 10px 0 10px 16px; border-left: 3px solid var(--accent); margin-bottom: 10px; background: var(--bg-secondary); border-radius: 0 6px 6px 0; padding-right: 12px; }
+        .week li strong { color: var(--text-primary); }
+        .week li .sub { display: block; color: var(--text-secondary); font-size: 0.95rem; margin-top: 2px; }
+
+        a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+        a:hover { color: var(--text-secondary); }
+        a.service { color: var(--service); font-weight: 600; }
+        a.service:hover { color: var(--service-hover); }
+        code { background: var(--code-bg); color: var(--text-primary); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+
+        .door { margin-top: 56px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+        .door p { color: var(--text-secondary); }
+        .credit { margin-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
+
+        .stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 28px; }
+        .stat strong { display: block; font-size: 1.6rem; line-height: 1.2; }
+        .stat span { color: var(--text-secondary); font-size: 0.95rem; }
+        .block { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .block h2 { font-size: 1.35rem; }
+        .note { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+        .chart { margin-top: 16px; width: 100%; height: auto; display: block; }
+        .chart rect { fill: var(--text-secondary); }
+        .chart rect:hover { fill: var(--text-primary); }
+        .chart text { fill: var(--text-muted); font-size: 22px; }
+        .chart line { stroke: var(--border); }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.95rem; }
+        th { text-align: left; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+        td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        td.num, th.num { text-align: right; white-space: nowrap; }
+        td .sub { display: block; color: var(--text-secondary); font-size: 0.9rem; margin-top: 2px; overflow-wrap: anywhere; }
+        td.name { overflow-wrap: anywhere; word-break: break-word; }
+        td.name a { font-weight: 600; }
+        .door.top { margin-top: 32px; }
+        @media (max-width: 560px) { th:nth-child(2), td:nth-child(2) { display: none; } }
+        /* WolfejamGizmo - Signature half-moon theme toggle */
+        .wolfejam-gizmo {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            outline: none;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .wolfejam-gizmo__gradient {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFF 50%, #121212 50%);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .wolfejam-gizmo__gradient--dark {
+            transform: rotate(180deg);
+        }
+
+        .wolfejam-gizmo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 255, 255, 0.3);
+        }
+
+        .wolfejam-gizmo:active {
+            transform: scale(0.95);
+        }
+
+        .wolfejam-gizmo:focus {
+            outline: 2px solid #00FFFF;
+            outline-offset: 2px;
+        }
+
+        .wolfejam-gizmo:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .wolfejam-gizmo__tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            background: #fffccc;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .wolfejam-gizmo:hover .wolfejam-gizmo__tooltip {
+            opacity: 1;
+        }
+
+        .wolfejam-gizmo__tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid #fffccc;
+        }
+        @media (max-width: 520px) {
+            header { padding: 16px 0; }
+            .logo { font-size: 17px; white-space: nowrap; }
+            .logo .car { font-size: 24px; }
+            .nav-right { gap: 9px; }
+            .nav-link, .nav-shipped { font-size: 14px; }
+            .nav-sep { display: none; }
+            .nav-worth-it { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- WolfejamGizmo - Signature theme toggle (same as the home page) -->
+    <button class="wolfejam-gizmo" id="themeToggle" aria-label="Toggle theme">
+        <div class="wolfejam-gizmo__gradient" id="themeGradient"></div>
+        <div class="wolfejam-gizmo__tooltip" id="themeTooltip">WolfeJam's Gizmo</div>
+    </button>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo"><span class="car">🏎️</span>✨ wolfejam.dev</a>
+            <div class="nav-right">
+                <a href="/blog" class="nav-link">Blog</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/shipped" class="nav-link">Shipped</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/info" class="nav-link">Info</a>
+                <span class="nav-sep" aria-hidden="true">|</span>
+                <a href="/#worth-it" class="nav-worth-it" aria-label="Worth-It Service">🧰</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>Rust MCP Census</h1>
+        <p class="intro">Every MCP server in the official MCP Registry that ships a Rust crate (a <code>cargo</code> package), counted each Sunday. Active servers only.</p>
+
+        <div class="stats" id="stats" aria-live="polite">
+            <div class="stat"><strong>…</strong><span>Loading the newest count</span></div>
+        </div>
+        <noscript><p class="note">This page reads the census data in your browser. Without JavaScript, the same numbers are in the <a href="https://github.com/Wolfe-Jam/rust-mcp-census">census repo</a>.</p></noscript>
+
+        <section class="door top">
+            <p>Own one of these servers? <a class="service" href="/#worth-it">Worth-It Monthly</a> runs the check on it every month, compares it with last month, and I read it: $150 a month per server, founding price. Or start with the free report.</p>
+        </section>
+
+        <section class="block">
+            <h2>Servers, week by week</h2>
+            <p class="note">Total at the end of each week (Sunday to Saturday), by the date each server first listed a cargo package. The last bar is the week in progress.</p>
+            <div id="chart"></div>
+        </section>
+
+        <section class="block">
+            <h2>Every server</h2>
+            <p class="note">Newest first. Stars from GitHub on the day of the count.</p>
+            <div id="list"></div>
+        </section>
+
+        <p class="note" style="margin-top:40px">Data: <a href="https://raw.githubusercontent.com/Wolfe-Jam/rust-mcp-census/main/latest.json">latest.json</a>, the newest weekly count. Method, history and every snapshot: the <a href="https://github.com/Wolfe-Jam/rust-mcp-census">census repo</a>.</p>
+
+        <section class="door">
+            <p>Want your own MCP server checked, and kept healthy? <a class="service" href="/#worth-it">The Worth-It Service</a> starts with a free report.</p>
+        </section>
+
+        <p class="credit">— Drafted by Claude · Approved by James Wolfe</p>
+    </main>
+    <script>
+        // The census page: everything below is read from the census's latest.json, so it updates with each merged count.
+        // Counting follows src/census.py readme(): active servers, one owner per GitHub account (case-insensitive).
+        (function () {
+            const SRC = 'https://raw.githubusercontent.com/Wolfe-Jam/rust-mcp-census/main/latest.json';
+            const GH = /^(?:git\+)?https?:\/\/(?:www\.)?github\.com\/([\w.-]+)/i;
+            const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+            const day = (iso) => new Date(iso + 'T00:00:00Z');
+            const iso = (d) => d.toISOString().slice(0, 10);
+            const add = (s, n) => { const d = day(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+            const weekStart = (s) => add(s, -day(s).getUTCDay());
+            const fmt = (s, year) => day(s).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC'});
+            const account = (url) => { const m = GH.exec(String(url || '').trim()); return m && m[1] !== '.' && m[1] !== '..' ? m[1] : ''; };
+            const safeUrl = (u) => /^https:\/\//i.test(u || '') ? u : '';
+
+            function render(snap) {
+                const rows = snap.servers.filter((r) => ('status' in r ? r.status : 'active') === 'active');
+                const owners = new Set(rows.map((r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase()));
+                const lastStart = add(weekStart(snap.date), -7), lastEnd = add(lastStart, 6);
+                const lastWeek = rows.filter((r) => r.first_cargo >= lastStart && r.first_cargo <= lastEnd).length;
+                document.getElementById('stats').innerHTML =
+                    '<div class="stat"><strong>' + rows.length + ' servers from ' + owners.size + ' owners</strong><span>Active, of ' + Number(snap.registry_active).toLocaleString('en-US') + ' active in the official MCP Registry</span></div>' +
+                    '<div class="stat"><strong>+' + lastWeek + '</strong><span>New last week (' + fmt(lastStart) + ' – ' + fmt(lastEnd) + ')</span></div>' +
+                    '<div class="stat"><strong>' + fmt(snap.date, true) + '</strong><span>Date of the newest count</span></div>';
+
+                // Week-end totals from the first week to the week of the count.
+                const weeks = [];
+                let total = 0;
+                for (let w = weekStart(rows.reduce((a, r) => r.first_cargo < a ? r.first_cargo : a, snap.date)); w <= weekStart(snap.date); w = add(w, 7)) {
+                    const n = rows.filter((r) => weekStart(r.first_cargo) === w).length;
+                    total += n;
+                    weeks.push({w, n, total});
+                }
+                const W = 720, H = 260, pad = 52, bw = (W - pad) / weeks.length;
+                const y = (v) => H - pad - (H - 2 * pad) * v / total;
+                let svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Rust MCP servers by week: ' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + ', ' + total + ' by ' + fmt(snap.date, true) + '">';
+                svg += '<line x1="' + pad + '" x2="' + W + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '"/>';
+                let month = '';
+                weeks.forEach((k, i) => {
+                    const x = pad + i * bw;
+                    const last = i === weeks.length - 1;
+                    svg += '<rect x="' + (x + 1).toFixed(1) + '" y="' + y(k.total).toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + (H - pad - y(k.total)).toFixed(1) + '"><title>Week of ' + fmt(k.w, true) + (last ? ' (so far)' : '') + ': ' + k.total + ' (+' + k.n + ')</title></rect>';
+                    const m = k.w.slice(0, 7);
+                    if (m !== month) { month = m; if (x + 44 <= W) svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 14) + '">' + day(k.w).toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}) + '</text>'; }
+                });
+                svg += '<text x="0" y="' + (y(total) + 8).toFixed(1) + '">' + total + '</text><text x="0" y="' + (H - pad) + '">0</text></svg>';
+                const prev = weeks.length > 1 ? weeks[weeks.length - 2] : weeks[0], now = weeks[weeks.length - 1];
+                document.getElementById('chart').innerHTML = svg + '<p class="note">' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + '; ' + prev.total + ' by the end of the week of ' + fmt(prev.w) + '; ' + now.total + ' so far in the week of ' + fmt(now.w) + '.</p>';
+
+                const list = rows.slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
+                document.getElementById('list').innerHTML = '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
+                    list.map((r) => {
+                        const repo = safeUrl(r.repo);
+                        const name = repo ? '<a href="' + esc(repo) + '" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name);
+                        const crate = r.crate ? '<a href="https://crates.io/crates/' + encodeURIComponent(r.crate) + '" rel="noopener">' + esc(r.crate) + '</a>' : '';
+                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo) + '</td></tr>';
+                    }).join('') + '</tbody></table>';
+            }
+
+            fetch(SRC, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render).catch(() => {
+                const note = '<p class="note">The census data didn\'t load. The same numbers are in the <a href="https://github.com/Wolfe-Jam/rust-mcp-census">census repo</a>.</p>';
+                ['stats', 'chart', 'list'].forEach((id) => { document.getElementById(id).innerHTML = note; });
+            });
+        })();
+    </script>
+    <script>
+        // WolfejamGizmo: same key as the home page, so the choice carries across the site.
+        (function () {
+            const html = document.documentElement;
+            const toggle = document.getElementById('themeToggle');
+            const gradient = document.getElementById('themeGradient');
+            const show = (t) => gradient.classList.toggle('wolfejam-gizmo__gradient--dark', t === 'dark');
+            show(html.getAttribute('data-theme'));
+            toggle.addEventListener('click', () => {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+        })();
+    </script>
+</body>
+</html>
