@@ -212,14 +212,15 @@
             border-right: 4px solid transparent;
             border-top: 4px solid #fffccc;
         }
+        /* Five menu items: where they don't fit beside the logo, the menu takes its own line, kept right; the logo stays on one line. */
+        nav { flex-wrap: wrap; row-gap: 8px; column-gap: 16px; }
+        .nav-right { margin-left: auto; }
+        .logo { white-space: nowrap; }
         @media (max-width: 520px) {
             header { padding: 16px 0; }
             .logo { font-size: 17px; white-space: nowrap; }
             .logo .car { font-size: 24px; }
             .nav-right { gap: 9px; }
-            /* Five menu items don't fit beside the logo on a phone: the menu takes its own line, kept right. */
-            nav { flex-wrap: wrap; row-gap: 8px; }
-            .nav-right { margin-left: auto; }
             .nav-link, .nav-shipped { font-size: 14px; }
             .nav-sep { display: none; }
             .nav-worth-it { font-size: 22px; }
