@@ -280,8 +280,8 @@
         // The census page: everything below is read from the census's latest.json, so it updates with each merged count.
         // Counting follows src/census.py readme(): active servers, one owner per GitHub account (case-insensitive).
         (function () {
-            // Counted but not listed on this page (adult content, James 2026-12-29). Matched by owner, the same key as the owner count.
-            const HIDDEN = ['ntranch'];
+            // Listed and counted, but their descriptions are hidden (adult content, James 2026-12-30). Matched by owner, the same key as the owner count.
+            const HIDE_DESCRIPTION = ['ntranch'];
             const SRC = 'https://raw.githubusercontent.com/Wolfe-Jam/rust-mcp-census/main/latest.json';
             const GH = /^(?:git\+)?https?:\/\/(?:www\.)?github\.com\/([\w.-]+)/i;
             const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -329,14 +329,13 @@
                 document.getElementById('chart').innerHTML = svg + '<p class="note">' + weeks[0].total + ' in the week of ' + fmt(weeks[0].w, true) + '; ' + prev.total + ' by the end of the week of ' + fmt(prev.w) + '; ' + now.total + ' so far in the week of ' + fmt(now.w) + '.</p>';
 
                 const year = snap.date.slice(0, 4);
-                const list = rows.filter((r) => !HIDDEN.includes(ownerKey(r))).slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
-                const hidden = rows.length - list.length;
-                document.getElementById('list').innerHTML = (hidden ? '<p class="note">' + hidden + ' of the ' + rows.length + ' servers aren\'t listed here (adult content). They are in the count and in the <a href="' + SRC + '">census data</a>.</p>' : '') + '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
+                const list = rows.slice().sort((a, b) => b.first_cargo.localeCompare(a.first_cargo) || a.name.localeCompare(b.name));
+                document.getElementById('list').innerHTML = '<table><thead><tr><th>Server</th><th>Crate</th><th class="num">Stars</th><th class="num">Listed</th></tr></thead><tbody>' +
                     list.map((r) => {
                         const repo = safeUrl(r.repo);
                         const name = repo ? '<a href="' + esc(repo) + '" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name);
                         const crate = r.crate ? '<a href="https://crates.io/crates/' + encodeURIComponent(r.crate) + '" rel="noopener">' + esc(r.crate) + '</a>' : '';
-                        return '<tr><td class="name">' + name + (r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo, r.first_cargo.slice(0, 4) !== year) + '</td></tr>';
+                        return '<tr><td class="name">' + name + (HIDE_DESCRIPTION.includes(ownerKey(r)) ? '<span class="sub"><em>Description hidden (adult content).</em></span>' : r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo, r.first_cargo.slice(0, 4) !== year) + '</td></tr>';
                     }).join('') + '</tbody></table>';
             }
 
