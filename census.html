@@ -282,6 +282,9 @@
         (function () {
             // Listed and counted, but their descriptions are hidden (adult content, James 2026-12-30). Matched by owner, the same key as the owner count.
             const HIDE_DESCRIPTION = ['ntranch'];
+            // Any of: the owner key, the registry namespace's last part (io.github.<x>/, com.<x>/), or the repo URL's account on any host.
+            const hideDescription = (r) => [ownerKey(r), r.name.split('/')[0].split('.').pop().toLowerCase(),
+                ((/^https?:\/\/[^/]+\/([^/]+)/i.exec(String(r.repo || '')) || [])[1] || '').toLowerCase()].some((k) => HIDE_DESCRIPTION.includes(k));
             const SRC = 'https://raw.githubusercontent.com/Wolfe-Jam/rust-mcp-census/main/latest.json';
             const GH = /^(?:git\+)?https?:\/\/(?:www\.)?github\.com\/([\w.-]+)/i;
             const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -291,11 +294,11 @@
             const weekStart = (s) => add(s, -day(s).getUTCDay());
             const fmt = (s, year) => day(s).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC'});
             const account = (url) => { const m = GH.exec(String(url || '').trim()); return m && m[1] !== '.' && m[1] !== '..' ? m[1] : ''; };
+            const ownerKey = (r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase();
             const safeUrl = (u) => /^https:\/\//i.test(u || '') ? u : '';
 
             function render(snap) {
                 const rows = snap.servers.filter((r) => ('status' in r ? r.status : 'active') === 'active');
-                const ownerKey = (r) => (r.owner || account(r.repo) || r.name.split('/')[0]).toLowerCase();
                 const owners = new Set(rows.map(ownerKey));
                 const lastStart = add(weekStart(snap.date), -7), lastEnd = add(lastStart, 6);
                 const lastWeek = rows.filter((r) => r.first_cargo >= lastStart && r.first_cargo <= lastEnd).length;
@@ -335,7 +338,7 @@
                         const repo = safeUrl(r.repo);
                         const name = repo ? '<a href="' + esc(repo) + '" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name);
                         const crate = r.crate ? '<a href="https://crates.io/crates/' + encodeURIComponent(r.crate) + '" rel="noopener">' + esc(r.crate) + '</a>' : '';
-                        return '<tr><td class="name">' + name + (HIDE_DESCRIPTION.includes(ownerKey(r)) ? '<span class="sub"><em>Description hidden (adult content).</em></span>' : r.description ? '<span class="sub">' + esc(r.description) + '</span>' : '') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo, r.first_cargo.slice(0, 4) !== year) + '</td></tr>';
+                        return '<tr><td class="name">' + name + (!r.description ? '' : hideDescription(r) ? '<span class="sub"><em>Description hidden (adult content).</em></span>' : '<span class="sub">' + esc(r.description) + '</span>') + '</td><td>' + crate + '</td><td class="num">' + (Number.isFinite(r.stars) ? r.stars : '') + '</td><td class="num">' + fmt(r.first_cargo, r.first_cargo.slice(0, 4) !== year) + '</td></tr>';
                     }).join('') + '</tbody></table>';
             }
 
